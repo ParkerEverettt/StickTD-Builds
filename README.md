@@ -1,11 +1,21 @@
 # StickTD-Builds
 place where finished builds of my game live
 
-**[Download Stick TD for Windows](https://github.com/ParkerEverettt/StickTD-Builds/raw/main/app/Stick-TD-Setup-1.0.0.exe)** (94 MB)
+**[Download Stick TD for Windows](https://github.com/ParkerEverettt/StickTD-Builds/raw/main/app/Stick-TD-1.1.0.7z)** (86 MB)
 
-Run it once and it makes a desktop shortcut. Windows may say it doesn't know the publisher: choose **More info**, then **Run anyway**. After that the game updates itself whenever you open it.
+There's nothing to install. It's a folder that you extract once and play from:
+
+1. **Windows 11:** right-click the download and choose **Extract All**.
+   **Windows 10:** get [7-Zip](https://www.7-zip.org) first, then right-click the download and choose **7-Zip**, then **Extract Here**.
+2. Put the **Stick TD** folder where you want to keep it, like Documents.
+3. Open the folder and run **Stick TD**. It makes a shortcut on your desktop, so next time you can start it from there.
+
+Windows may say that it doesn't know the publisher: choose **More info**, then **Run anyway**. After that the game updates itself whenever you open it.
+
+- **Moved the folder?** Open **Stick TD** from its new place once, and the shortcut follows.
+- **Want it gone?** Delete the folder and the shortcut. Your save stays on your PC in case you come back.
 
 The newest version is **v5 beta 29**.
 
-- `app/`: the installer
+- `app/`: the Windows app
 - `game/`: the game file that the app downloads when there's a new version
