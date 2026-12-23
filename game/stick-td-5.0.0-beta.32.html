@@ -565,7 +565,7 @@ const MODES={
           bottom-left 0-140 x 520-620 (abilities), bottom-right 800-1000 x 545-620 (sandbox send button).
           With several paths, circles take turns: first circle on path 1, next on path 2, and so on.
           Paths can share track: a second entrance that joins the first path (like Battle Park's) just repeats the
-          first path's points from where it joins. Shared track is only swept once by the Track Sweeper.
+          first path's points from where it joins.
           Paths can also cross each other or themselves (Crossroads, Lagoon); crossings are drawn as one junction.
    water  optional ponds and lakes: {pts:[[x,y],...]} (smooth closed shape), {poly:[[x,y],...]} (sharp-cornered shape),
           {x,y,r} (round), {x,y,rx,ry} (oval) or {x,y,w,h} (pill: a w by h rectangle with round ends).
@@ -816,51 +816,59 @@ const VEH={
  humvee:{spd:75,armor:30,r:14,push:45,ram:1,bdmg:40,gun:{range:110,cd:.2,px:-3,py:0,tip:12.5,off:0},len:32,wid:18},
  tank:{spd:55,armor:120,r:19,push:60,ram:2,bpush:35,bdmg:50,bcost:{moab:12,ddt:12,bfb:30,zomg:60,bad:120},gun:{range:130,cd:.12,px:-2,py:0,tip:15,off:3.5},can:{range:190,cd:1.5,px:-2,py:0,tip:26.2,off:0},len:44,wid:28}};
 const VBUL=P({spd:900,r:4,vis:'bullet'});                                   // machine-gun rounds (they see camo)
-const VSHELL=P({spd:520,dmg:0,r:7,life:1,vis:'shell',ex:{r:42,dmg:3,pierce:30,ty:'explosion',moab:30,cer:6,stun:.7}});   // tank shells stun
-const VWRECK={r:75,dmg:12,pierce:80,ty:'normal',moab:40,stun:.5};           // a tank blowing up
+const VSHELL=P({spd:520,dmg:0,r:7,life:1,vis:'tshell',ex:{r:34,dmg:3,pierce:30,ty:'explosion',moab:30,cer:6,stun:.7}});   // tank shells stun
+const BLAST_T=.42;   // seconds an explosion stays on screen (drawBlast in src/render.js)
+const VWRECK={r:64,dmg:12,pierce:80,ty:'normal',moab:40,stun:.5};           // a tank blowing up
 const XPT=[100,350,1200,6000,30000];   // tier 5: about 30,000 XP, like BTD6 (Parker)
 // Tier 5s (Parker, Dec 22): one more tier on both paths, a few towers at a time. A path has as many tiers as it has upgrades in its u list.
 const topTier=(type,path)=>T[type].paths[path].u.length;
 const T={
 dart:{nm:'Dart Stickman',cost:200,unlock:1,xf:.8,rad:15,d:'Throws one dart at a time. Each dart hits 2 circles.',
- paths:[{nm:'Spikes',u:[['Sharp Darts','Each dart hits 3 circles.',140],['Razor Darts','Each dart hits 5 circles.',220],['Spike Ball','Throws a rolling spiked ball that goes through up to 18 circles and does 4 damage to blimps.',450],['Mega Spike Ball','Throws a giant ball more than twice as often. It goes through about 100, pops 3 layers, 6 off blimps, pops lead, and does double damage to 9s.',2250]]},
-        {nm:'Aim',u:[['Long Throw','+20% range.',90],['Eagle Eye','+20% more range, and sees camo.',200],['Triple Darts','Throws 3 darts at once, and they do 1 extra damage to blimps.',400],['Seeker Volley','Throws 5 heavier darts that pop 2 layers, 6 off blimps. They curve toward circles and pick a new target after every hit.',3800]]}],
+ paths:[{nm:'Spikes',u:[['Sharp Darts','Each dart hits 3 circles.',140],['Razor Darts','Each dart hits 5 circles.',220],['Spike Ball','Throws a rolling spiked ball that goes through up to 18 circles and does 4 damage to blimps.',450],['Mega Spike Ball','Throws a giant ball more than twice as often. It goes through about 100, pops 3 layers, 6 off blimps, pops lead, and does double damage to 9s.',2250],['Ultra-Juggernaut','The ball hits about 210 circles and pops 5 layers, 13 off 9s. It breaks into 6 smaller spiked balls halfway, and 6 more at the end.',15000]]},
+        {nm:'Aim',u:[['Long Throw','+20% range.',90],['Eagle Eye','+20% more range, and sees camo.',200],['Triple Darts','Throws 3 darts at once, and they do 1 extra damage to blimps.',400],['Seeker Volley','Throws 5 heavier darts that pop 2 layers, 6 off blimps. They curve toward circles and pick a new target after every hit.',3800],['Seeker Storm','Throws 10 darts at once that chase circles across the whole map. Each one hits 9, pops 3 layers, 6 off blimps, and pops every type.',21500]]}],
  build(a,b){const s={range:95*RM,atk:[]};let p=P({spd:620,pierce:2,life:.5,r:6,vis:'dart'}),cd=.9,n=1,sp=0;   // speed identity (v5): quick throws
   if(a>=1)p.pierce=3; if(a>=2)p.pierce=5;
   if(b>=1)s.range*=1.2; if(b>=2){s.range*=1.2;s.camo=true;}
   if(b>=3){n=3;sp=.5;p.moab=1;}
-  if(b>=4){n=5;sp=.9;p.homing=7;p.seek=true;p.seekR=170;p.pierce+=3;p.dmg=2;p.moab=4;cd*=.6;p.life=1.1;p.vis='sdart2';}
+  if(b>=4){n=5;sp=.9;p.homing=7;p.seek=true;p.seekR=170;p.pierce+=3;p.dmg=2;p.moab=4;cd*=.63;p.life=1.1;p.vis='sdart2';}   // 10% over BTD6 now that there's a tier 5 (it was cd*.6)
+  if(b>=5){n=10;sp=1.9;Object.assign(p,{dmg:3,moab:3,ty:'normal',frozen:true,spd:700,homing:9,seekR:1500,life:3.2,vis:'sdart3'});p.pierce+=4;}   // Seeker Storm (Parker's own: a better Seeker Volley). Blimp damage follows BTD6's Crossbow Master, +10% for the money
   if(a>=3){Object.assign(p,{vis:'ball',spd:400,pierce:18,r:10,life:1.1,frozen:true,moab:3});cd=1.15;}
   if(a>=4){Object.assign(p,{pierce:100,dmg:3,cer:2,ty:'normal',r:14,spd:360,life:1.6,vis:'megaball'});cd=.5;}
+  if(a>=5)Object.assign(p,{pierce:210,dmg:5,cer:8,moab:5,r:19,life:1.9,vis:'ultraball',split:{n:6,p:P({spd:330,dmg:2,cer:3,moab:2,pierce:50,ty:'normal',frozen:true,r:10,life:.9,vis:'ball'})}});   // BTD6: 5 damage, +8 to ceramics, 210 pierce, splits into 6 at half pierce and again when it runs out
   s.atk.push({k:'shoot',cd,n,spread:sp,p});return s;}},
 rang:{nm:'Boomerang Stickman',cost:315,unlock:2,xf:1,rad:15,d:'Throws a boomerang that curves out and comes back, hitting up to 4 circles. Each throw curves left or right, whichever way hits more.',
- paths:[{nm:'Glaives',u:[['Multi-Target','Hits 8 circles.',200],['Glaive Thrower','Glaives hit 13 circles.',280],['Glaive Ricochet','Glaives bounce from circle to circle across the map, hitting up to 60, and he throws 67% faster.',600],['Glaive Lord','Throws almost twice as fast, and two glaives circle him nonstop, shredding anything close. All do 2 extra damage to blimps.',4500]]},
-        {nm:'Power',u:[['Strong Arm','Throws farther and 25% faster.',150],["Red Hot 'Rangs",'Pops lead and frozen circles, and does extra damage to 9s.',300],['Bionic Arm','Throws twice as fast, boomerangs fly 30% faster, and they do 6 extra damage to blimps.',1550],['Mega Rang','Throws 2 boomerangs at a time, with 10 extra damage to blimps. Ability: Track Sweeper sends a giant boomerang backward along the whole track.',5300]]}],
+ paths:[{nm:'Glaives',u:[['Multi-Target','Hits 8 circles.',200],['Glaive Thrower','Glaives hit 13 circles.',280],['Glaive Ricochet','Glaives bounce from circle to circle across the map, hitting up to 60, and he throws 67% faster.',600],['M.O.A.R. Glaives','Throws 80% faster, glaives jump farther between circles, and they do double damage to 9s.',2000],['Glaive Lord','Three glaives circle him nonstop, shredding anything close. Thrown ones pop 6 layers and make blimps bleed 110 damage a second for 10 seconds.',32500]]},
+        {nm:'Power',u:[['Strong Arm','Throws farther and 25% faster.',150],["Red Hot 'Rangs",'Pops lead and frozen circles, and does extra damage to 9s.',300],['Bionic Arm','Throws twice as fast, boomerangs fly 30% faster, and they do 6 extra damage to blimps.',1550],['Mega Rang','Throws 2 boomerangs at a time. Each pops 3 layers, or 10 off blimps.',5300],['Perma Charge','Never stops throwing: 40 boomerangs a second that pop 5 layers each, or 8 off blimps.',35000]]}],
  build(a,b){const s={range:100*RM,atk:[]};let cd=1.2,p=P({pierce:4,r:8,vis:'rang',boom:{k:4.07}});   // speed identity: a slower, wide-arcing throw
   if(a>=1)p.pierce=8; if(a>=2){p.pierce=13;p.vis='glaive';p.r=12;}
   if(a>=3)Object.assign(p,{boom:null,spd:520,pierce:30,life:2.6,seek:true,seekR:170,vis:'glaive'});
   if(a>=3)p.pierce=60; if(a===3)cd*=.6;
-  if(a>=4){cd/=3;p.rehit=.6;p.moab=2;}   // beta 22: like BTD6's Glaive Lord, his thrown glaives may hit the same circle again after 0.6s
+  if(a>=4){cd/=3;p.cer=1;p.seekR=300;}   // BTD6's M.O.A.R. Glaives (Parker, tier 5s): 1 damage, +1 to ceramics, every 0.4s
+  if(a>=5){p.vis='glord';p.dmg=6;p.cer=10;p.seekR=1500;p.rehit=.6;p.bleed={dmg:110,dur:10};}   // BTD6's Glaive Lord: his glaives may hit the same circle again after 0.6s, and the first blimp each one hits bleeds
   if(b>=1){s.range*=1.2;cd*=.8;}
-  if(b>=2){p.dmg+=1;p.ty='normal';p.hot=true;p.frozen=true;p.cer=2;}
+  if(b>=2){p.dmg+=1;p.ty='normal';p.hot=true;p.frozen=true;p.cer=Math.max(2,p.cer||0);}
   if(b>=3){cd*=.5;p.moab=(p.moab||0)+6;if(p.boom)p.boom={k:4.07*1.3};}
-  let n=1; if(b>=4){n=2;p.moab=(p.moab||0)+4;s.abil={id:'sweep',cd:55,nm:'Track Sweeper'};}
+  let n=1; if(b>=4){n=2;p.dmg+=1;p.moab+=1;}   // Parker took Track Sweeper off him: its damage went into his throws
+  if(b>=5){cd=.05;p.dmg=5;p.moab=3;p.boom={k:4.07*1.6};if(p.vis==='rang')p.vis='prang';}   // Perma Charge (BTD6: 4 damage every 0.03s, and an ability that adds 10; ours has no ability)
   s.atk.push({k:'shoot',cd,n,p,twin:n===2});
-  if(a>=4)s.atk.push({k:'orbit',n:2,R:78,dmg:2,moab:2,ty:b>=2?'normal':'sharp',hitCd:.18,frozen:b>=2});
+  if(a>=5)s.atk.push({k:'orbit',n:3,R:84*(b>=1?1.15:1),area:true,dmg:8+(b>=2?1:0),moab:8,cer:8,ty:b>=2?'normal':'sharp',hitCd:.18,frozen:b>=2});   // BTD6: 4 damage every 0.05s to everything inside the glaives
   return s;}},
 bomb:{nm:'Bomb Stickman',cost:375,unlock:3,xf:1,rad:15,d:"Bombs that pop lead, but can't hurt black 6s or zebras.",
- paths:[{nm:'Missiles',u:[['Heavy Bombs','Bigger blasts that pop 2 layers.',350],['Missile Launcher','Bombs become missiles: fires 43% faster with 15% more range.',400],['MOAB Buster','Bombs do 25 damage to MOAB-class.',950],['MOAB Wrecker','Bombs do 35 damage to MOAB-class and fire 43% faster. Ability: fires a homing mega-missile at the strongest MOAB on screen.',3200]]},
-        {nm:'Frags',u:[['Extra Range','+20% range.',200],['Frag Bombs','Blasts throw out 10 sharp frags, which can hit black 6s.',300],['Cluster Bombs','Blasts drop 8 mini bombs, and he fires 11% faster.',800],['Stun Bombs','Everything hit is stunned for a moment, MOABs included. Bombs do 1 more damage, 2 more to blimps, and fire 33% faster.',3200]]}],
- build(a,b){const s={range:105*RM,atk:[]};let cd=1.6;const ex={r:58,dmg:1,pierce:30,ty:'explosion'};   // speed identity: slow, big booms
+ paths:[{nm:'Missiles',u:[['Heavy Bombs','Bigger blasts that pop 2 layers.',350],['Missile Launcher','Bombs become missiles: fires 37% faster with 15% more range.',400],['MOAB Buster','Bombs do 25 damage to MOAB-class.',950],['MOAB Wrecker','Bombs do 29 damage to MOAB-class and fire 43% faster. Ability: fires a homing mega-missile at the strongest MOAB on screen.',3200],['MOAB Eliminator','Bombs do 120 damage to MOAB-class. The mega-missile hits for 4,500 and is ready every 10 seconds.',26000]]},
+        {nm:'Frags',u:[['Extra Range','+20% range.',200],['Frag Bombs','Blasts throw out 10 sharp frags, which can hit black 6s.',300],['Cluster Bombs','Blasts drop 8 mini bombs, and he fires 11% faster.',800],['Stun Bombs','Everything hit is stunned for a moment, MOABs included. Bombs do 1 more damage, 2 more to blimps, and fire 33% faster.',3200],['Circle Crush','Huge blasts that pop 24 layers of any type, stun for 2 seconds and knock everything back, blimps too.',55000]]}],
+ build(a,b){const s={range:105*RM,atk:[]};let cd=1.5;const ex={r:42,dmg:1,pierce:30,ty:'explosion'};   // speed identity: slow, big booms. Area and speed are BTD6's (12 units, 1.5s)
   const p=P({spd:600,dmg:0,ty:'explosion',r:8,life:.8,vis:'bomb',ex,exEnd:true});   // a bomb that misses still goes off where it lands
-  if(a>=1){ex.r=70;ex.pierce=40;ex.dmg=2;}
-  if(a>=2){cd*=.7;s.range*=1.15;p.spd=760;p.vis='missile';}
+  if(a>=1){ex.r=60;ex.pierce=40;ex.dmg=2;}
+  if(a>=2){cd*=.73;s.range*=1.15;p.spd=760;p.vis='missile';}
   if(a>=3)ex.moab=23;
-  if(a>=4){ex.moab=33;cd*=.7;s.abil={id:'wreck',cd:50,nm:'MOAB Wrecker'};}
+  if(a>=4){ex.moab=27;cd*=.7;s.abil={id:'wreck',cd:50,nm:'MOAB Wrecker',big:1500};}   // 10% over BTD6 now that there's a tier 5 (it was 33)
+  if(a>=5){ex.moab=118;p.vis='gmissile';s.abil={id:'elim',cd:10,nm:'MOAB Eliminator',big:4500};}
   if(b>=1)s.range*=1.2;
   if(b>=2)ex.frags={n:10,dmg:1,pierce:3};
   if(b>=3){ex.cluster={n:8,r:34,dmg:1,pierce:12};cd*=.9;}
   if(b>=4){ex.stun=.6;ex.dmg+=1;ex.moab=(ex.moab||0)+1;cd*=.75;}
+  if(b>=5&&a<2)cd*=1.067;   // keeps Circle Crush at its beta 31 speed: the Bomb went from 1.6s to 1.5s, and more shoves held big blimps in range for up to a third more damage
+  if(b>=5){Object.assign(ex,{r:110,dmg:24+(a>=1?6:0),ty:'normal',pierce:Math.max(80,ex.pierce),stun:2,stunB:.5,shove:56,shoveB:14});ex.frags={n:10,dmg:8,pierce:6};ex.cluster={n:8,r:42,dmg:8,pierce:20,ty:'normal'};p.vis='crush';}   // BTD6's Bloon Crush: 24 damage of any type in 33.5 units (110 here), 2s stun, shoves everything back
   s.atk.push({k:'shoot',cd,p});return s;}},
 tack:{nm:'Tack Stickman',cost:260,unlock:4,xf:.9,rad:15,d:'Shoots 8 tacks in a ring.',
  paths:[{nm:'Speed',u:[['Faster Shooting','Shoots a third faster.',150],['Even Faster Shooting','Another third faster.',300],['Tack Sprayer','16 tacks per shot, and shoots 40% faster.',500],['Overdrive','Shoots 77% faster than Tack Sprayer, and each tack pops 2 layers. Tacks are still sharp, so no lead.',3750],['The Tack Zone','32 tacks per shot, twice as fast and 30% farther, 3 damage each to blimps. No lead.',20000]]},
@@ -878,30 +886,38 @@ tack:{nm:'Tack Stickman',cost:260,unlock:4,xf:.9,rad:15,d:'Shoots 8 tacks in a r
     s.atk.push({k:'pulse',cd:rc,dmg:4,moab:5,ty:'fire',pierce:150,vis:'fire'});return s;}
   s.atk.push({k:'shoot',cd,n,ring:true,p,distMul:1.15});return s;}},
 ice:{nm:'Ice Stickman',cost:400,unlock:5,xf:1,rad:15,d:'Freezes everything nearby for a moment (but not white 6s, zebras or lead). Darts, tacks and other sharp things bounce off frozen circles.',
- paths:[{nm:'Cold',u:[['Enhanced Freeze','+15% range, and freezes last 1.6s instead of 1.3s.',150],['Snap Freeze','Pops a layer before freezing.',350],['Arctic Wind','Slows every circle in a big area around him.',1100],['Flash Freeze','Ability: freezes every circle on screen for 5 seconds; MOABs only get slowed.',2500]]},
-        {nm:'Shards',u:[['Permafrost','Circles stay slowed after they thaw.',100],['Deep Freeze','Freezes through 2 layers.',350],['Ice Shards','Frozen circles burst into shards that pop other circles.',1200],['Cryo Cannon','Long-range freezing shots that can freeze MOABs for a moment.',3000]]}],
- build(a,b){const s={range:62*RM,atk:[]};const fz={dur:1.3,layers:0,blimp:0};let dmg=0,cd=2.4;   // speed identity: the slowest pulse, longer freezes
+ paths:[{nm:'Brittle',u:[['Enhanced Freeze','+15% range, and freezes last 1.6s instead of 1.3s.',150],['Snap Freeze','Pops a layer before freezing.',350],['Ice Shards','Frozen circles burst into 3 shards when they pop. He sees and freezes camo and lead, and takes off camo and regrow.',1500],['Embrittlement','Frozen circles and blimps turn brittle for 2 seconds. Every hit does 1 more damage, sharp things shatter the ice, and anything pops lead.',2300],['Super Brittle','Freezes every type and pops 5 layers. Brittle circles and blimps take 4 more damage from every hit for 3 seconds and burst into 6 big shards.',28000]]},
+        {nm:'Cryo',u:[['Permafrost','Circles stay slowed after they thaw.',100],['Deep Freeze','Freezes through 2 layers.',350],['Cryo Cannon','Shoots freezing ice bombs from long range instead of freezing around himself.',1900],['Icicles','Shoots 60% faster and does 11 damage to blimps. Some frozen circles grow icicles that pop whatever touches them.',2750],['Icicle Impale','Huge icicles do 54 damage to blimps and freeze them almost still. Pops every type.',30000]]}],
+ build(a,b){const s={range:62*RM,atk:[]};const fz={dur:1.3,layers:0,blimp:0};let dmg=0,cd=2.4,cer=0,ty='cold';   // speed identity: the slowest pulse, longer freezes
   if(a>=1){s.range*=1.15;fz.dur=1.6;}
   if(a>=2)dmg=1;
-  if(a>=3)s.arctic={r:1.6,slow:.6};
-  if(a>=4){fz.dur+=.3;s.abil={id:'flashfreeze',cd:40,nm:'Flash Freeze'};}
   if(b>=1)fz.perma=4;
   if(b>=2)fz.layers=2;
-  if(b>=3)fz.shards={n:5,dmg:1,pierce:3};   // beta 9: 5 shards that hit 3 each (was 3 x 2)
-  if(b>=4){s.range=130*RM*(a>=1?1.15:1);fz.blimp=.45;
-    s.atk.push({k:'shoot',cd:1,p:P({spd:520,dmg:0,ty:'cold',r:7,vis:'cryo',life:.5,ex:{r:42,dmg:1,pierce:20,ty:'cold',freeze:fz}})});return s;}
-  s.atk.push({k:'pulse',cd,dmg,ty:'cold',pierce:40,freeze:fz,vis:'ice'});return s;}},
+  // Brittle (Parker, Dec 23 2026: "the top path from btd 6"): BTD6's Ice Shards, Embrittlement and Super Brittle. Its camo and lead come from Cold Snap, tier 2 there
+  if(a>=3){s.camo=true;fz.lead=true;fz.strip=true;fz.shards={n:3,dmg:2,pierce:3};}
+  if(a>=4){fz.brit={dmg:1,dur:2};fz.layers=b>=2?4:3;}
+  if(a>=5){dmg=5;cer=5;cd=1.56;ty='normal';fz.all=true;fz.brit={dmg:4,dur:3};fz.layers=b>=2?7:6;fz.shards={n:6,dmg:5,pierce:3};fz.bslow=.75;}
+  // Cryo: BTD6's bottom path, Cryo Cannon, Icicles, Icicle Impale
+  if(b>=3){s.range=130*RM*(a>=1?1.15:1);fz.layers=3;fz.dur=a>=1?1.75:1.5;
+    const ex={r:42,dmg:1+(a>=2?1:0),pierce:40,ty:'cold',freeze:fz};
+    if(b>=4){cd=.75;ex.dmg=2+(a>=2?1:0);ex.moab=9;fz.ici={ch:.25,dmg:6,pierce:6};}
+    if(b>=5){ex.r=58;ex.moab=52;ex.ty='normal';fz.hold=1.5;}
+    s.atk.push({k:'shoot',cd:b>=4?.75:1.2,p:P({spd:b>=5?640:520,dmg:0,ty:'cold',r:b>=5?10:7,vis:b>=5?'impale':'cryo',life:.5,ex})});return s;}
+  s.atk.push({k:'pulse',cd,dmg,cer,ty,lead:a>=3,pierce:40,freeze:fz,vis:'ice'});return s;}},
 glue:{nm:'Glue Stickman',cost:225,unlock:6,xf:.9,rad:15,d:"Glue slows a circle way down (can't glue MOABs).",
- paths:[{nm:'Melt',u:[['Glue Soak','Glue stays on through every layer.',200],['Corrosive Glue','Glued circles slowly pop.',300],['Dissolver','Pops them faster.',2000],['Liquefier','Melts glued circles really fast.',4500]]},
-        {nm:'Spread',u:[['Bigger Globs','Glues 3 circles per shot.',100],['Stickier Glue','Slows more and lasts longer.',400],['Glue Splatter','Splashes 8 circles per shot.',1450],['Glue Rain','Ability: glues every circle on screen for 10 seconds, MOABs too.',4400]]}],
+ paths:[{nm:'Melt',u:[['Glue Soak','Glue stays on through every layer.',200],['Corrosive Glue','Glued circles slowly pop.',300],['Dissolver','Pops them faster.',2000],['Liquefier','Melts glued circles really fast.',4500],['The Circle Solver','Shoots 2 big splats 4 times as fast. They melt 10 layers a second, 9 at a time off 9s, and 54 damage a second off blimps.',22500]]},
+        {nm:'Spread',u:[['Bigger Globs','Glues 3 circles per shot.',100],['Stickier Glue','Slows more and lasts longer.',400],['MOAB Glue','Splashes 8 circles per shot, slows them more, and sticks to MOABs too: blimps move 38% slower for 9 seconds.',3600],['Relentless Glue','When a glued circle pops, it stuns up to 6 others around it for a second. Glue stays on blimps for 12 seconds.',4000],['Super Glue','Stops glued circles completely. MOABs and DDTs stop for 5 seconds, bigger blimps for a moment. Every splat takes 30 off blimps.',24000]]}],
  build(a,b){const s={range:95*RM,atk:[]};let cd=1;const g={slow:.5,dur:11,soak:false,cper:0,blimp:0};
   const p=P({spd:520,dmg:0,ty:'glue',r:7,life:.6,vis:'glue',glue:g});
   if(a>=1)g.soak=true; if(a>=2)g.cper=2.3; if(a>=3)g.cper=.45; if(a>=4){g.cper=.13;g.blimp=.3;}
   if(b>=1)p.ex={r:24,dmg:0,pierce:3,ty:'glue',glue:g};
   if(b>=2){g.slow=.7;g.dur=15;}
-  if(b>=3)p.ex={r:40,dmg:0,pierce:8,ty:'glue',glue:g};   // beta 9: 8 (was 6)
-  if(b>=4){cd*=.8;g.blimp=Math.max(g.blimp,.25);s.abil={id:'gluerain',cd:50,nm:'Glue Rain'};}
-  s.atk.push({k:'shoot',cd,p,glueT:true});return s;}},
+  let n=1;if(a>=5){g.cper=.1;g.moab=4.4;g.cer=8;cd=.25;n=2;p.ex={r:b>=1?42:34,dmg:0,pierce:b>=1?6:4,ty:'glue',glue:g};}   // BTD6's Bloon Solver: 1 damage every 0.1s, +8 to ceramics, +4 to blimps, 2 splats a shot
+  // MOAB glue (Parker): BTD6's bottom path, with his old Glue Splatter built into tier 3
+  if(b>=3){p.ex={r:40,dmg:0,pierce:8,ty:'glue',glue:g};g.slow=.75;g.dur=24;g.blimp=Math.max(g.blimp,.375);g.bdur=9;}
+  if(b>=4){g.bdur=12;g.pop={r:34,n:6,stun:1};}
+  if(b>=5){g.slow=1;g.soak=true;g.bdur=18;g.stop=true;g.hit=30;g.pop={r:40,n:11,stun:1,all:true};p.ex.pierce=11;p.ex.r=46;}
+  s.atk.push({k:'shoot',cd,n,spread:n>1?.2:0,p,glueT:true});return s;}},
 ninja:{nm:'Ninja Stickman',cost:400,unlock:7,xf:1.1,rad:15,d:'Fast shurikens that hit 2 circles each. Sees camo.',
  paths:[{nm:'Blades',u:[['Ninja Training','Throws 25% faster, with 12% more range.',300],['Sharp Shurikens','Each one hits 4 circles.',350],['Double Shot','2 shurikens at once.',1000],['Shadow Clones','Clones join in, 5 shurikens at once.',3450],['Grandmaster Ninja','8 shurikens at once, thrown twice as fast and 25% farther.',35000]]},
         {nm:'Tricks',u:[['Seeking Shurikens','Shurikens home in on circles and each hits 1 more.',250],['Distraction','A chance to knock circles back down the track.',350],['Flash Bomb','Every 2nd throw is a stun bomb that pops lead and 2 layers.',1900],['Sabotage','Shurikens pop an extra layer and hit 2 more circles; flash bombs pop 2 extra layers. Ability: every circle on screen, MOABs too, moves at half speed for 15 seconds.',3000],['Grand Saboteur','Sabotage lasts 30 seconds. New blimps lose a quarter of their health, and every Ninja does 2 more damage to them.',22000]]}],
@@ -931,7 +947,7 @@ m16:{nm:'M16 Stickman',cost:450,unlock:8,xf:1.1,rad:15,d:"Semi-auto with a 30-ro
   if(b>=3){s.camo=true;s.range*=1.25;p.cer=2;p.moab=(p.moab||0)+2;p.pierce+=1;}   // beta 9: +1 pierce (was +2)
   p.life=s.range*1.1/p.spd;
   s.atk.push({k:'shoot',cd,p,mag,reload});
-  if(b>=4)s.atk.push({k:'shoot',cd:1.6,p:P({spd:0,dmg:0,ty:'explosion',vis:'grenade',lob:{T:.7},ex:{r:52,dmg:6,pierce:40,ty:'explosion',moab:50}})});
+  if(b>=4)s.atk.push({k:'shoot',cd:1.6,p:P({spd:0,dmg:0,ty:'explosion',vis:'grenade',lob:{T:.7},ex:{r:38,dmg:6,pierce:40,ty:'explosion',moab:50}})});
   return s;}},
 wizard:{nm:'Wizard Stickman',cost:250,unlock:9,xf:1.1,rad:15,d:"Magic bolts that pop lead and almost every type. Purples shrug off all magic and fire.",
  paths:[{nm:'Arcane',u:[['Guided Magic','Bolts home in on circles and last twice as long.',200],['Lightning Bolt','Bolts pop 2 layers and can hit 4 circles each, plus chain lightning every 1.75 seconds.',1060],['Arcane Mastery','More range, attacks 67% faster, and each bolt pops 3 layers, does 9 damage to blimps and can hit 8 circles.',1800],['Arcane Spike','Bolts fire twice as fast, pop 6 layers, hit 13 circles and do 25 damage to blimps.',7200],['Archmage','Bolts fire 2.5x as fast, pop 8 layers and do 30 to blimps. Adds a huge flame, and takes camo off circles in range.',32000]]},
@@ -942,7 +958,7 @@ wizard:{nm:'Wizard Stickman',cost:250,unlock:9,xf:1.1,rad:15,d:"Magic bolts that
   if(a>=3){p.dmg=3;p.moab=6;p.pierce=8;s.range*=1.15;cd*=.6;p.spd=560;}   // beta 9: 3 layers (was 4)
   if(a>=4){cd*=.5025;p.dmg=6;p.pierce=13;p.moab=19;p.vis='spike';}   // Arcane Spike: what tier 4 Archmage did, as bolts alone (its flamethrower and fireballs moved up with Archmage)
   if(a>=5){cd*=.4;p.dmg=8;p.pierce=14;p.moab=22;s.atk.push({k:'flame',cd:.07,dmg:2,moab:8,pierce:3,ty:'fire',spd:400,life:.3,spread:.28},{k:'shimmer',cd:1});}   // Archmage (BTD6: 8 damage, +19 to blimps, every .1375s, dragon's breath, Shimmer)
-  if(b>=1||a>=5)s.atk.push({k:'shoot',cd:a>=4?1.4:2.2,p:P({spd:420,dmg:0,ty:'fire',r:9,life:.6,vis:'fireball',tp:'fire',ex:{r:42,dmg:2,pierce:12,ty:'fire'}})});   // beta 13 (Parker, purples back): 12 again (beta 9 made it 9)
+  if(b>=1||a>=5)s.atk.push({k:'shoot',cd:a>=4?1.4:2.2,p:P({spd:420,dmg:0,ty:'fire',r:9,life:.6,vis:'fireball',tp:'fire',ex:{r:35,dmg:2,pierce:12,ty:'fire'}})});   // beta 13 (Parker, purples back): 12 again (beta 9 made it 9)
   if(b>=2)s.camo=true;
   if(b>=3)s.atk.push({k:'flame',cd:.05,dmg:1,pierce:3,ty:'fire',spd:360,life:.22,spread:.3,db:true});   // beta 13 (Parker, purples back): every .05s again (beta 9 made it .085)
   if(b>=4){s.atk.find(x=>x.k==='flame'&&x.db).dmg=2;s.abil={id:'phoenix',cd:50,nm:'Summon Phoenix'};}
@@ -1126,21 +1142,21 @@ magi:{nm:'Magician Stickman',cost:350,unlock:22,xf:1,rad:15,d:"Throws sharp play
 rpg:{nm:'RPG Stickman',cost:600,unlock:23,xf:1.1,rad:15,d:"Slow rockets with a big blast and long range. Rockets pop lead, but can't hurt black 6s or zebras. Can't see camo.",
  paths:[{nm:'Rockets',u:[['Armor Piercing','Blasts do 2 more damage to ceramics and 4 more to blimps.',300],['Fast Reload','Fires 35% faster.',450],['Rocket Pods','A pod on his shoulder also fires salvos of 4 homing rockets.',1300],['Rocket Artillery Truck','A rocket truck fires barrages of 12 rockets across a huge range, 20 damage each to blimps.',5800]]},
         {nm:'Artillery',u:[['Range Finder','+25% range.',200],['Frag Rounds','Blasts hit 10 more circles and throw sharp shrapnel that can hit black 6s and zebras.',350],['Mortar','Swaps the RPG for a mortar that lobs bigger shells at circles anywhere in a long range.',1100],['Howitzer','A howitzer lobs huge shells at very long range. Everything hit is stunned for a moment, blimps too (not BADs).',5200]]}],
- build(a,b){const s={range:140*RM,atk:[]};let cd=2.2;   // speed identity: slow, big blasts (Parker: about every 2.2s, bigger blast and more range than the Bomb)
-  const ex={r:72,dmg:2,pierce:40,ty:'explosion',cer:0,moab:0};
+ build(a,b){const s={range:140*RM,atk:[]};let cd=2;   // speed identity: slow, big blasts (Parker: about every 2.2s, bigger blast and more range than the Bomb; 2s since the blast went from 72 to 62)
+  const ex={r:62,dmg:2,pierce:40,ty:'explosion',cer:0,moab:0};
   if(a>=1){ex.cer=2;ex.moab=4;}   // Armor Piercing: rockets, pods, truck rockets and shells
   if(a>=2)cd*=.65;   // Fast Reload: the RPG, mortar and howitzer
   if(b>=1)s.range*=1.25;
   if(b>=2){ex.pierce+=10;ex.frags={n:12,dmg:1,pierce:3};}   // Frag Rounds: sharp shrapnel (blacks and zebras can be hit by it)
   if(b>=3){const how=b>=4;s.range*=how?2.4:1.5;   // Mortar / Howitzer replace the RPG and aim themselves (target setting)
-   const sx=Object.assign({},ex,how?{r:110,dmg:8,pierce:ex.pierce+60,cer:ex.cer+4,moab:ex.moab+30,stun:1,frags:ex.frags&&{n:16,dmg:2,pierce:4}}:{r:84,dmg:4,pierce:ex.pierce+15});
-   s.atk.push({k:'shoot',cd:cd*(how?1:.75),p:P({spd:0,dmg:0,ty:'explosion',vis:how?'hshell':'mshell',org:how?'how':'mort',lob:{T:how?1.15:.85,h:how?70:50},ex:sx})});
+   const sx=Object.assign({},ex,how?{r:94,dmg:8,pierce:ex.pierce+60,cer:ex.cer+4,moab:ex.moab+30,stun:1,frags:ex.frags&&{n:16,dmg:2,pierce:4}}:{r:72,dmg:4,pierce:ex.pierce+15});
+   s.atk.push({k:'shoot',cd:cd*(how?1.1:.825),p:P({spd:0,dmg:0,ty:'explosion',vis:how?'hshell':'mshell',org:how?'how':'mort',lob:{T:how?1.15:.85,h:how?70:50},ex:sx})});
    return s;}
   if(a>=4)ex.dmg=3;
   s.atk.push({k:'shoot',cd,p:P({spd:470,dmg:0,ty:'explosion',r:8,vis:'rocket',org:'rpg',ex,exEnd:true})});
-  if(a>=3){const px=Object.assign({},ex,{r:38,dmg:2,pierce:14,moab:ex.moab+2,frags:ex.frags?{n:4,dmg:1,pierce:2}:null});   // Rocket Pods: on top of the RPG (Parker)
+  if(a>=3){const px=Object.assign({},ex,{r:33,dmg:2,pierce:14,moab:ex.moab+2,frags:ex.frags?{n:4,dmg:1,pierce:2}:null});   // Rocket Pods: on top of the RPG (Parker)
    s.atk.push({k:'shoot',cd:a>=4?1.4:2,n:4,spread:.6,near:.7,p:P({spd:330,dmg:0,ty:'explosion',r:6,vis:'mrocket',org:'pod',homing:5,ramp:8,seek:true,seekR:320,life:3,ex:px,exEnd:true})});}   // beta 12 (Parker): salvos fired the moment a circle entered range and most rockets ran out of fuel; now they wait until a circle is 70% in, turn harder the longer they fly and keep hunting for 3s (was 1.8s)
-  if(a>=4)s.atk.push({k:'barrage',cd:3.2,n:12,far:2.4,gap:.07,T:1,ex:Object.assign({},ex,{r:56,dmg:5,pierce:30,cer:ex.cer+3,moab:ex.moab+11})});   // the truck beside him (Parker)
+  if(a>=4)s.atk.push({k:'barrage',cd:3.2,n:12,far:2.4,gap:.07,T:1,ex:Object.assign({},ex,{r:41,dmg:5,pierce:30,cer:ex.cer+3,moab:ex.moab+11})});   // the truck beside him (Parker)
   return s;}},
 flame:{nm:'Flamethrower Stickman',cost:500,unlock:24,xf:1.1,rad:15,d:"Sprays fire for a moment, then refuels. Flames set circles on fire, and a burning circle keeps losing layers for a bit, with the fire passing on to the circles inside. Can't burn lead or purples, or see camo.",
  paths:[{nm:'Fuel',u:[['Hotter Fuel','Flames and burns do 1 more damage.',400],['Longer Burn','Fire burns twice as long, and a bit faster.',350],['Napalm','Sticky napalm: burning circles lose a layer about every 0.2 seconds for 4 seconds. It just burns, it doesn\'t slow.',1300],['Thermite','Burns through lead, and does big extra damage to ceramics and blimps.',5200]]},
@@ -1257,23 +1273,6 @@ function closedSpline(P){const n=P.length,out=[];
 function pill(w){const r=Math.min(w.w,w.h)/2,ax=w.w/2-r,ay=w.h/2-r,out=[];
   for(let i=0;i<48;i++){const a=i*TAU/48,c=Math.cos(a),s=Math.sin(a);out.push([w.x+(c>=0?ax:-ax)+c*r,w.y+(s>=0?ay:-ay)+s*r]);}
   return out;}
-// Which stretches of each path it has to itself. A later path that runs along an earlier one (same spot, same
-// direction) shares that track. own = [{a,b}] distance ranges; where a range meets the earlier path, qa/da or qb/db
-// say which path and how far along it.
-function ownParts(paths){
-  paths[0].own=[{a:0,b:paths[0].len}];
-  for(let p=1;p<paths.length;p++){const tr=paths[p],sh=new Uint8Array(tr.n);
-    for(let i=0;i<tr.n;i++)for(let q=0;q<p&&!sh[i];q++){const t=paths[q];
-      for(let j=0;j<t.n;j++){const dx=t.xs[j]-tr.xs[i],dy=t.ys[j]-tr.ys[i];if(dx*dx+dy*dy<16&&Math.cos(t.as[j]-tr.as[i])>.7){sh[i]=1;break;}}}
-    // where two paths only cross (Crossroads), they touch for a few units; only a long overlap counts as shared track
-    for(let i=0;i<tr.n;){if(!sh[i]){i++;continue;}let j=i;while(j<tr.n&&sh[j])j++;if(j-i<30)sh.fill(0,i,j);i=j;}
-    const own=[];let st=-1;
-    for(let i=0;i<=tr.n;i++){const u=i<tr.n&&!sh[i];if(u&&st<0)st=i;if(!u&&st>=0){if(i-st>5)own.push({a:st*2,b:Math.min(tr.len,i*2)});st=-1;}}
-    for(const o of own)for(const k of ['a','b']){const d=o[k];if(k==='a'?d<=0:d>=tr.len)continue;
-      const i=Math.min(tr.n-1,Math.round(d/2));let best=1e18;
-      for(let q=0;q<p;q++){const t=paths[q];for(let j=0;j<t.n;j++){const dd=(t.xs[j]-tr.xs[i])**2+(t.ys[j]-tr.ys[i])**2;if(dd<best){best=dd;o['q'+k]=q;o['d'+k]=j*2;}}}}
-    tr.own=own;}
-}
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 // A map's geometry: its paths, water outlines, obstacles and a 5-unit grid (1 path, 2 water, 3 obstacle) for placement and decoration.
 // v5 beta 14: rm is the list of removed obstacle/water ids in this run (paid removal). Each removed set is its own
@@ -1297,7 +1296,6 @@ function getMap(mk,rm){
   const wat=(M.water||[]).map((w,i)=>{const P=base?base.wat[i].P:wpoly(w);let x=0,y=0;for(const q of P){x+=q[0];y+=q[1];}x/=P.length;y/=P.length;
     let r=0;for(const q of P)r=Math.max(r,Math.hypot(q[0]-x,q[1]-y));return {id:w.id||'w'+i,P,x,y,r,rm:w.rm||0,nm:w.nm||'Water',water:true};}).filter(w=>!gone.has(w.id));
   const water=wat.map(w=>w.P);
-  if(!base)ownParts(paths);
   const obst=(M.obst||[]).map((o,i)=>{const k=o.k||'rock',K=OBK[k]||{},P=obShape(o);let x=o.x,y=o.y,r=o.r||14;
     if(P){x=0;y=0;for(const q of P){x+=q[0];y+=q[1];}x/=P.length;y/=P.length;r=0;for(const q of P)r=Math.max(r,Math.hypot(q[0]-x,q[1]-y));}
     return {id:o.id||'o'+i,k,x,y,r,c:o.c,s:o.s,P,a:o.a||0,w:o.w||0,h:o.h||0,big:!!K.big&&!o.low,bk:!!K.big,rm:o.rm||0,nm:o.nm||K.nm||'Rock',seed:i*7919+mk.length*31};}).filter(o=>!gone.has(o.id));
@@ -1346,8 +1344,8 @@ function newGame(mk,dk,mode){
     lives:sb?Infinity:X.lives||D.lives,cash:sb?Infinity:X.cash||D.cash,
     costMul:X.cost||D.cost,spdMul:D.spd,round:X.start||D.start,final:sb?Infinity:X.end||D.end,impop:mode==='impop',
     freeplay:false,inRound:false,roundT:0,sq:[],sqi:0,sandQ:[],
-    enemies:[],blimps:[],towers:[],projs:[],fx:[],parts:[],txt:[],balls:[],traps:[],vehs:[],phx:[],sweeps:[],coins:[],coinQ:[],floods:[],
-    growZ:[],arcZ:[],midZ:[],libZ:[],bankB:0,time:0,speed:1,paused:false,sabU:0,gsU:0,debts:[],nid:1,tid:1,pops:0,leaked:0,over:false,won:false,
+    enemies:[],blimps:[],towers:[],projs:[],fx:[],parts:[],txt:[],balls:[],traps:[],vehs:[],phx:[],coins:[],coinQ:[],floods:[],
+    growZ:[],midZ:[],libZ:[],bankB:0,time:0,speed:1,paused:false,sabU:0,gsU:0,debts:[],nid:1,tid:1,pops:0,leaked:0,over:false,won:false,
     hpMul:1,frSpd:1,auraT:0,autoT:-1,xpRun:0,startRound:0,flash:null,newMaps:[],removed:[],snap:null,retried:false,blackNew:false};
   G.startRound=G.round;G.snap=serRun();
   return G;
@@ -1383,7 +1381,7 @@ function mkE(t,d,camo,regrow,fort,p){
   const df=E[t],f=!!(fort&&FORTABLE[t]);
   const sup=(t==='ceramic'||t==='purple')&&G.round>80;let hp=sup&&t==='ceramic'?(f?120:60):(f&&df.fhp)?df.fhp:df.hp;if(df.blimp&&G.hpMul>1)hp=Math.round(hp*G.hpMul);
   const e={id:G.nid++,t,d,hp,mhp:hp,fort:f,camo:!!(camo||df.camo),regrow:!!(regrow&&!df.blimp),rs:null,rt:0,fz:0,fzl:0,brit:false,fzs:null,fztw:null,
-    perma:0,perma0:0,glue:null,gct:0,stun:0,pin:0,weak:0,curse:0,doom:0,doomX:null,doomTw:null,dsrc:0,wt:0,wlt:-9,wa:0,wet:0,kbT:0,expo:0,expA:0,inC:null,fly:null,sk:0,slowT:0,slowM:1,lo:null,psp:-9,alive:true,x:0,y:0,ang:0,r:erad(t),blimp:!!df.blimp,bad:!!df.bad,arc:false,hitF:0,hfx:0,_d:0,sup,p:p|0,anc:null};
+    perma:0,perma0:0,glue:null,gct:0,stun:0,pin:0,weak:0,curse:0,doom:0,doomX:null,doomTw:null,dsrc:0,wt:0,wlt:-9,wa:0,wet:0,kbT:0,expo:0,expA:0,inC:null,fly:null,sk:0,slowT:0,slowM:1,lo:null,psp:-9,alive:true,x:0,y:0,ang:0,r:erad(t),blimp:!!df.blimp,bad:!!df.bad,brU:0,brA:0,ici:null,icT:0,icC:0,shr:null,shC:0,hitF:0,hfx:0,_d:0,sup,p:p|0,anc:null};
   posInto(e);return e;
 }
 function spawnE(t,c,rg,f){const p=G.trs.length>1?G.spn++%G.trs.length:0,e=mkE(t,0,c,rg,f,p);if(e.blimp&&G.time<G.gsU){e.hp=Math.round(e.hp*.75);e.hitF=.3;}   // Grand Saboteur: new blimps (BADs too) lose a quarter of their health, like BTD6
@@ -1396,7 +1394,7 @@ function canHit(e,ty,o){
     if(e.psp<=G.time-.25&&G.fx.length<700){e.psp=G.time;G.fx.push({k:'psparkle',x:e.x,y:e.y,t:0,life:.3});}   // Parker: a little sparkle when magic or fire bounces off
     return false;}
   if(o.all||ty==='normal'||ty==='magic'||ty==='fire'||ty==='acid'||ty==='plasma')return true;
-  const im=E[e.t].imm;if(im&&im.indexOf(ty)>=0&&!(o.lead&&LEADT.indexOf(ty)>=0&&(e.t==='lead'||e.t==='ddt')))return false;   // Book Club lifts lead armor only
+  const im=E[e.t].imm;if(im&&im.indexOf(ty)>=0&&!(o.lead&&LEADT.indexOf(ty)>=0&&(e.t==='lead'||e.t==='ddt'))&&!(e.brU>G.time&&LEADT.indexOf(ty)>=0&&(e.t==='lead'||e.t==='ddt')))return false;   // Book Club and brittle ice lift lead armor only
   if(ty==='sharp'&&e.fz>0&&!o.frozen&&!e.brit)return false;   // BTD6 rule: sharp bounces off frozen circles, unless they're frozen solid (brittle)
   return true;
 }
@@ -1404,10 +1402,11 @@ function dmgE(e,d,o){
   if(!e.alive)return;
   if(e.blimp)d+=o.moab||0;else if(e.t==='ceramic')d+=o.cer||0;
   if(e.weak>0)d+=1;
+  if(e.brU>G.time)d+=e.brA;   // Embrittlement / Super Brittle: every hit does more
   if(e.expo>0)d+=e.expA;   // exposed by a Photographer's Studio Lights / Floodlights
   if(o.elec&&e.wet>0)d*=2;   // v5 soak: lightning and zaps hit soaked circles twice as hard
   if(d<=0)return;
-  e.hp-=d;e.hitF=.09;
+  e.hp-=d;if(!(G.time-e.hfT<.35)){e.hitF=.06;e.hfT=G.time;}   // a short white blink, then a pause, so a circle under fast fire keeps its color and number
   if(e.hp<=0)popE(e,-e.hp,o);
   else if(o.x!=null&&e.hfx<=G.time&&G.fx.length<700){e.hfx=G.time+.06;G.fx.push({k:'hit',x:o.x,y:o.y,t:0,life:.16});}   // a projectile hit that didn't pop it
 }
@@ -1423,8 +1422,9 @@ function debtAll(){let v=0;for(const D of G.debts)v+=D.v;return v;}
 function popE(e,over,o){
   e.alive=false;G.pops++;if(o.tw)o.tw.pops++;
   if(!G.sand){let v=cashRate(G.round);if(e.sup&&e.t==='ceramic')v*=87;if(G.midZ.length&&inZ(G.midZ,e.x,e.y))v*=2;if(o.tw&&o.tw.bf.cash)v*=1+o.tw.bf.cash;earn(v);}
-  burst(e);
+  burst(e);if(e.blimp)blastFx(e.x,e.y,E[e.t].blimp[0]*(BIGPOP[e.t]||1));   // a popped blimp goes off like a bomb. Only a picture: it hits nothing
   if(e.fz>0&&e.fzs&&G.projs.length<1800)shards(e);
+  if(e.glue&&e.glue.pop&&e.glue.until>G.time)gluePop(e);
   let dsrc=0;if(e.doom>0&&e.doomX){const Q=G.doomQ||(G.doomQ=[]);if(Q.length<300){dsrc=G.dsn=(G.dsn|0)+1;Q.push({x:e.x,y:e.y,ex:e.doomX,tw:e.doomTw,src:dsrc});}}   // Doom Hex: it bursts (next frame) and hurts the circles around it, not its own insides
   const df=E[e.t];if(!df.kids){if(e.beeL)beesOnPop(e,[]);return;}
   const BK=e.beeL?[]:null,anc=e.anc?e.anc.concat(e.id):[e.id];   // the circles inside remember every circle they came out of (wasHit)
@@ -1434,7 +1434,8 @@ function popE(e,over,o){
     const rg=e.regrow&&i===0&&!e.rg2;
     const k=mkE(kt,clamp(e.d+(i-(n-1)/2)*sp,0,L),e.camo||df.kidCamo,rg||df.kidRegrow,e.fort,e.p);
     if(rg)k.rs=e.rs?e.rs.concat(e.t):[e.t];else if(df.kidRegrow)k.rs=[];
-    if(e.fz>0&&e.fzl>0&&!k.blimp&&!immCold(kt)){k.fz=e.fz;k.fzl=e.fzl-1;k.brit=e.brit;k.fzs=e.fzs;k.fztw=e.fztw;}
+    if(e.fz>0&&e.fzl>0&&!k.blimp&&!immCold(kt)){k.fz=e.fz;k.fzl=e.fzl-1;k.brit=e.brit;k.fzs=e.fzs;k.fztw=e.fztw;k.ici=e.ici;}
+    if(e.brU>G.time){k.brU=e.brU;k.brA=e.brA;}
     if(e.glue&&e.glue.soak&&(!k.blimp||e.glue.bl>0))k.glue=e.glue;
     if(e.perma>0)k.perma=e.perma;if(e.perma0>0)k.perma0=e.perma0;
     if(e.weak>0)k.weak=e.weak;if(e.curse>0)k.curse=e.curse;if(e.doom>0){k.doom=e.doom;k.doomX=e.doomX;k.doomTw=e.doomTw;}if(dsrc)k.dsrc=dsrc;if(e.wlt>G.time-.4){k.wt=e.wt;k.wlt=e.wlt;}if(e.wet>0)k.wet=e.wet;if(e.burn&&canHit(k,e.burn.ty,e.burn)){k.burn=Object.assign({},e.burn);k.bct=e.bct;}   // fire passes on to the circles inside (Parker)
@@ -1449,23 +1450,42 @@ function espd(e){
   let s=BASE_SPD*E[e.t].spd*G.spdMul*G.frSpd;
   if(e.bad)return s;
   if(e.fz>0||e.stun>0||e.pin>0)return 0;
-  if(e.glue)s*=1-(e.blimp?e.glue.bl:e.glue.slow);
+  if(e.icT>0)s*=IHOLD[e.t]||.5;
+  if(e.glue)s*=e.glue.stU>G.time?e.glue.stM:1-(e.blimp?e.glue.bl:e.glue.slow);
   if(e.perma>0)s*=.5;
-  if(e.arc)s*=.6;
   if(e.lib)s*=.85;   // Campus Library: quiet, please
   if(e.slowT>0)s*=e.slowM;
   if(G.time<G.sabU)s*=.5;
   return s;
 }
+const IHOLD={moab:.2,ddt:.1,bfb:.5,zomg:.5};   // Icicle Impale: how slowly a frozen blimp still creeps along (BTD6: about 5 units a second)
 function freezeE(e,fz,tw){
-  if(e.bad||immCold(e.t))return;
-  if(e.blimp){if(!fz.blimp)return;e.fz=Math.max(e.fz,fz.blimp);return;}
-  const wt=e.wet>0;e.fz=Math.max(e.fz,fz.dur*(wt?1.6:1));e.fzl=Math.max(e.fzl,(fz.layers||0)+(wt?1:0));if(wt)e.brit=true;   // soaked: frozen solid (longer, deeper, brittle)
+  if(fz.strip&&!e.bad){e.camo=false;if(e.regrow){e.regrow=false;e.rs=null;}}   // Ice Shards and up: no more camo or regrow
+  if(fz.brit){const on=e.brU>G.time;e.brA=on?Math.max(e.brA,fz.brit.dmg):fz.brit.dmg;e.brU=Math.max(on?e.brU:0,G.time+fz.brit.dur);}   // brittle: BADs too
+  if(e.bad||(immCold(e.t)&&!fz.all&&!(fz.lead&&(e.t==='lead'))))return;
+  if(e.blimp){if(fz.hold)e.icT=Math.max(e.icT,fz.hold);if(fz.bslow){e.slowT=Math.max(e.slowT,3);e.slowM=fz.bslow;}if(fz.blimp)e.fz=Math.max(e.fz,fz.blimp);return;}
+  const wt=e.wet>0;e.fz=Math.max(e.fz,fz.dur*(wt?1.6:1));e.fzl=Math.max(e.fzl,(fz.layers||0)+(wt?1:0));if(wt||fz.brit)e.brit=true;   // soaked, or brittle ice: frozen solid (sharp things shatter it)
+  if(fz.ici&&!e.ici&&rnd()<fz.ici.ch)e.ici={n:fz.ici.pierce,dmg:fz.ici.dmg,tw};   // Icicles: this one grows spikes
   if(fz.perma)e.perma0=fz.perma;if(fz.shards){e.fzs=fz.shards;e.fztw=tw;}
 }
-function glueE(e,g,tw,dur){
+// Glue: one coat per circle, made of the best slow and the best melt it has been hit with, so a weak splat never washes off a strong one.
+const GSTOP={moab:[5,0],ddt:[5,0],bfb:[2.5,.05],zomg:[.75,.1]};   // Super Glue: how long a blimp stops, and what's left of its speed (BTD6)
+function glueE(e,g,tw){
   if(e.bad)return;if(e.blimp&&!g.blimp)return;
-  e.glue={slow:g.slow,bl:g.blimp||0,until:G.time+(dur||g.dur),soak:g.soak,cper:g.cper,tw};e.gct=0;
+  const O=e.glue&&e.glue.until>G.time?e.glue:null,u=G.time+(e.blimp&&g.bdur||g.dur),sup=O&&O.sup;
+  const N={slow:g.slow,bl:g.blimp||0,until:u,soak:g.soak,cper:g.cper,moab:g.moab||0,cer:g.cer||0,mu:g.cper?u:0,pop:g.pop||null,tw,mtw:tw,stU:0,stM:1,sup:!!g.stop};
+  if(O){N.slow=Math.max(N.slow,O.slow);N.bl=Math.max(N.bl,O.bl);N.soak=N.soak||O.soak;N.pop=N.pop||O.pop;N.stU=O.stU;N.stM=O.stM;
+    if(O.mu>G.time&&(!N.cper||(1+O.moab)/O.cper>(1+N.moab)/N.cper)){N.cper=O.cper;N.moab=O.moab;N.cer=O.cer;N.mu=O.mu;N.mtw=O.mtw;}
+    if(sup){N.sup=true;if(g.stop||O.until>N.until)N.until=O.until;}}   // Super Glue has to wear off before it can stop the same blimp again
+  if(g.stop&&!sup&&e.blimp){const S=GSTOP[e.t];if(S){N.stU=G.time+S[0];N.stM=S[1];}}
+  if(!O||O.cper!==N.cper)e.gct=0;e.glue=N;
+  if(g.hit&&e.blimp)dmgE(e,g.hit,{ty:'acid',all:true,frozen:true,moab:0,cer:0,tw});
+}
+// Relentless Glue: a glued circle that pops stuns the ones right around it (MOABs and DDTs for a moment; bigger blimps only from Super Glue)
+function gluePop(e){const P=e.glue.pop;let n=0;
+  near(e.x,e.y,P.r,q=>{if(q===e||q.bad||(q.blimp&&!P.all&&(q.t==='bfb'||q.t==='zomg')))return false;const dx=q.x-e.x,dy=q.y-e.y,rr=P.r+q.r;if(dx*dx+dy*dy>rr*rr)return false;
+    q.stun=Math.max(q.stun,!q.blimp?P.stun:q.t==='ddt'?.2:q.t==='moab'?.25:.15);return ++n>=P.n;});
+  if(n&&G.fx.length<400)G.fx.push({k:'gluepop',x:e.x,y:e.y,r:P.r,t:0,life:.3});
 }
 function stunE(e,d){if(e.bad)return;e.stun=Math.max(e.stun,e.blimp?d*.5:d);}
 // Set a circle on fire: it loses b.dmg every b.per seconds until the fire runs out. A stronger fire replaces a weaker one,
@@ -1474,6 +1494,11 @@ function burnE(e,b,tw){
   const lead=tw?tw.bf.lead:false;if(!e.alive||!canHit(e,b.ty,{lead}))return;const u=G.time+b.dur,B=e.burn;
   if(B&&B.dmg/B.per>=b.dmg/b.per){if(B.dmg/B.per===b.dmg/b.per)B.until=Math.max(B.until,u);return;}
   e.burn={dmg:b.dmg,per:b.per,until:u,ty:b.ty,cer:b.cer||0,moab:b.moab||0,nap:!!b.nap,therm:!!b.therm,tw,lead};if(!B)e.bct=0;
+}
+// Icicles: whatever touches a circle that has grown them gets spiked, 5 times a second, until they break off
+function iciHit(e){const I=e.ici,o={ty:'sharp',frozen:true,moab:0,cer:0,tw:I.tw&&G.towers.indexOf(I.tw)>=0?I.tw:null},rr0=e.r+9;
+  near(e.x,e.y,rr0,q=>{if(q===e||q.ici)return false;const dx=q.x-e.x,dy=q.y-e.y,rr=rr0+q.r;if(dx*dx+dy*dy>rr*rr)return false;
+    if(canHit(q,'sharp',o))dmgE(q,I.dmg,o);if(--I.n<=0){e.ici=null;return true;}return false;});
 }
 function leakV(e){return e.sup||(e.blimp&&G.round>80)?supRbe(e.t,e.fort):rbe(e.t,e.fort);}
 function leak(e){
@@ -1486,16 +1511,17 @@ function updEnemies(dt){
   const A=G.enemies;let w=0;
   for(let i=0;i<A.length;i++){
     const e=A[i];if(!e.alive)continue;
-    if(e.fz>0){e.fz-=dt;if(e.fz<=0){e.fz=0;e.fzl=0;e.brit=false;if(e.perma0>0){e.perma=e.perma0;e.perma0=0;}}}
-    if(e.wet>0)e.wet-=dt;if(e.expo>0)e.expo-=dt;if(e.stun>0)e.stun-=dt;if(e.pin>0)e.pin-=dt;if(e.weak>0)e.weak-=dt;if(e.curse>0)e.curse-=dt;if(e.doom>0)e.doom-=dt;if(e.perma>0)e.perma-=dt;if(e.slowT>0)e.slowT-=dt;if(e.hitF>0)e.hitF-=dt;
-    if(e.glue){if(G.time>e.glue.until)e.glue=null;else if(e.glue.cper>0){e.gct+=dt;if(e.gct>=e.glue.cper){e.gct=0;const gt=e.glue.tw;dmgE(e,1,{ty:'acid',all:true,frozen:true,moab:0,cer:0,tw:gt&&G.towers.indexOf(gt)>=0?gt:null});}}}
+    if(e.fz>0){e.fz-=dt;if(e.fz<=0){e.fz=0;e.fzl=0;e.brit=false;e.ici=null;if(e.perma0>0){e.perma=e.perma0;e.perma0=0;}}}
+    if(e.wet>0)e.wet-=dt;if(e.expo>0)e.expo-=dt;if(e.stun>0)e.stun-=dt;if(e.pin>0)e.pin-=dt;if(e.weak>0)e.weak-=dt;if(e.curse>0)e.curse-=dt;if(e.doom>0)e.doom-=dt;if(e.perma>0)e.perma-=dt;if(e.slowT>0)e.slowT-=dt;if(e.icT>0)e.icT-=dt;if(e.hitF>0)e.hitF-=dt;
+    if(e.glue){if(G.time>e.glue.until)e.glue=null;else if(e.glue.cper>0){e.gct+=dt;if(e.gct>=e.glue.cper){e.gct-=e.glue.cper;const gt=e.glue.mtw;dmgE(e,1,{ty:'acid',all:true,frozen:true,moab:e.glue.moab,cer:e.glue.cer,tw:gt&&G.towers.indexOf(gt)>=0?gt:null});}}}
+    if(e.shr&&e.alive){const B=e.shr;if(G.time>B.until)e.shr=null;else{e.shC+=dt;if(e.shC>=.5){e.shC-=.5;dmgE(e,B.dmg/2,{ty:'normal',all:true,frozen:true,moab:0,cer:0,tw:B.tw&&G.towers.indexOf(B.tw)>=0?B.tw:null});}}}   // Glaive Lord: the blimp bleeds
+    if(e.ici&&e.fz>0&&e.alive){e.icC+=dt;if(e.icC>=.2){e.icC=0;iciHit(e);}}   // Icicles
     if(e.burn&&e.alive){const B=e.burn;if(G.time>B.until)e.burn=null;else{e.bct+=dt;if(e.bct>=B.per){e.bct-=B.per;const bt=B.tw&&G.towers.indexOf(B.tw)>=0?B.tw:null;dmgE(e,B.dmg,{ty:B.ty,frozen:true,moab:B.moab,cer:B.cer,tw:bt,lead:B.lead});}}}   // on fire (Flamethrower)
     if(!e.alive)continue;
     if(e.inC){A[w++]=e;continue;}   // inside a chipper: it doesn't move (the chipper places it)
     if(e.fly){const f=e.fly;f.t+=dt;const k=Math.min(1,f.t/f.dur);e.x=f.x0+(f.x1-f.x0)*k;e.y=f.y0+(f.y1-f.y0)*k-f.h*4*k*(1-k);if(k>=1){e.fly=null;posInto(e);}A[w++]=e;continue;}   // flung out of a chipper
     if(e.regrow&&e.rs&&e.rs.length&&!(G.growZ.length&&inZ(G.growZ,e.x,e.y))){
       e.rt+=dt;if(e.rt>=3){e.rt=0;const nt=e.rs.pop();e.t=nt;e.rg2=true;const df=E[nt];e.hp=(e.fort&&df.fhp)?df.fhp:df.hp;e.mhp=e.hp;e.r=erad(nt);G.fx.push({k:'spark',x:e.x,y:e.y,t:0,life:.35,col:'#2fbf71'});}}
-    e.arc=!e.blimp&&G.arcZ.length>0&&!immCold(e.t)&&inZ(G.arcZ,e.x,e.y);
     e.lib=G.libZ.length>0&&inZ(G.libZ,e.x,e.y);
     e.d+=espd(e)*dt;
     if(e.d>=plen(e)){leak(e);if(G.over)return;continue;}
@@ -1581,7 +1607,7 @@ function sellTower(tw){
   computeAuras();AU.sfx('sell');if(v>0)addTxt(tw.x,tw.y-28,'+$'+fmt(v),'#2f9e5b');
 }
 function computeAuras(){
-  const TS=G.towers;G.growZ.length=0;G.arcZ.length=0;G.midZ.length=0;G.libZ.length=0;let banks=0;
+  const TS=G.towers;G.growZ.length=0;G.midZ.length=0;G.libZ.length=0;let banks=0;
   for(const tw of TS){const b=tw.bf;b.range=1;b.spd=1;b.camo=!!tw.st.camo;b.all=false;b.pierce=0;b.dmg=0;b.pm=1;b.dip=false;b.cta=false;b.vil=false;
     b.ps=1;b.cd=0;b.cash=0;b.free=0;b.uni=false;b.ur=1;b.up=0;b.lead=false;b.udmg=0;b.sdm=1;b.spierce=0;b.fsr=0;b.rcd=0;b.bmo=tw.type==='ninja'&&G.time<G.gsU?2:0;}   // bmo: Grand Sabotage gives every Ninja +2 damage to blimps
   for(const v of TS){const A=v.st.aura;if(!A)continue;const R=v.st.range,cta=v.ctaU>G.time;
@@ -1596,7 +1622,6 @@ function computeAuras(){
     if(b.cta){b.spd*=1.5;b.pm=1.5;}
     if(tw.brew&&tw.brew.until>G.time){const k=tw.brew.b;b.dmg+=k.dmg;b.pierce+=k.pierce;b.range*=k.range;b.spd*=k.spd;}
     if(tw.dipU>G.time)b.dip=true;
-    if(tw.st.arctic)G.arcZ.push({x:tw.x,y:tw.y,r:tw.st.range*b.range*tw.st.arctic.r,tw});
     if(tw.midU>G.time)G.midZ.push({x:tw.x,y:tw.y,r:tw.st.range*b.range});
     tw.camo=b.camo;}
   // Sub Commander: Subs in its range, itself included, do double damage and pop 4 more. A submerged Bloontonium Reactor makes every
@@ -1655,10 +1680,12 @@ function mkP(tw,p,x,y,an,tg,extra){
   const o={x,y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,spd,ang:an,age:0,
     dmg:p.dmg*dm+(p.dmg>0&&bf?bf.dmg:0),pierce:p.imp?1:Math.max(1,Math.round((p.pierce+(bf?bf.pierce+bf.spierce:0))*(bf?bf.pm:1))),
     ty:all&&p.ty!=='glue'?'normal':p.ty,all,pty:dipT(bf,p.ty),r:p.r,vis:p.vis,life:p.life||.6,hit:p.rehit?new Map():new Set(),rehit:p.rehit||0,tw,homing:p.homing||0,tgt:tg,
-    seek:!!p.seek,snap:!!p.snap,seekR:p.seekR||160,frozen:!!(p.frozen||all),cer:(p.cer||0)*dm,moab:(p.moab||0)*dm+(p.dmg>0&&bf?bf.bmo:0),glue:p.glue||null,burst:p.burst||null,ramp:p.ramp||0,pin:p.pin||null,knock:p.knock||null,wet:p.wet||0,ice:!!p.ice,curse:p.curse||0,doom:p.doom||null,
+    seek:!!p.seek,snap:!!p.snap,seekR:p.seekR||160,frozen:!!(p.frozen||all),cer:(p.cer||0)*dm,moab:(p.moab||0)*dm+(p.dmg>0&&bf?bf.bmo:0),glue:p.glue||null,burst:p.burst||null,ramp:p.ramp||0,pin:p.pin||null,knock:p.knock||null,wet:p.wet||0,ice:!!p.ice,split:p.split||null,sp1:false,bleed:p.bleed||null,curse:p.curse||0,doom:p.doom||null,
     ex:p.ex?exFor(p.ex,bf,all):null,boom:null,lob:null,hot:!!p.hot,dead:false,z:0,only:null,exEnd:!!p.exEnd,noHit:false,big:0,lead:bf?bf.lead:false,thru:!tw||!!tw.thru};
-  if(extra)Object.assign(o,extra);return o;
+  o.p0=o.pierce;if(extra)Object.assign(o,extra);return o;
 }
+// Ultra-Juggernaut: the big ball throws off a ring of smaller ones, halfway through its pierce and again when it's done
+function splitBall(p,a0){const S=p.split;for(let k=0;k<S.n&&G.projs.length<2400;k++)G.projs.push(mkP(p.tw,S.p,p.x,p.y,a0+k*TAU/S.n,null,{thru:p.thru}));}
 function exFor(ex,bf,all){
   const dm=bf&&bf.sdm>1?bf.sdm:1;
   if(!bf||(!bf.dmg&&!bf.pierce&&!bf.spierce&&!bf.bmo&&bf.pm===1&&!all&&dm===1))return ex;
@@ -1704,7 +1731,7 @@ function fireShot(tw,a,tg){
   if(p.lob){posAt(Math.min(plen(tg)-1,tg.d+espd(tg)*p.lob.T),SCR,tg.p);tx=SCR.x;ty=SCR.y;}
   else if(p.spd>0&&!p.boom){const t=Math.hypot(tg.x-ox,tg.y-oy)/(p.spd*tw.bf.ps);posAt(Math.min(plen(tg)-1,tg.d+espd(tg)*t),SCR,tg.p);tx=SCR.x;ty=SCR.y;}
   else if(p.boom){const t=Math.hypot(tg.x-ox,tg.y-oy)*1.08/(p.boom.k*tw.st.range*tw.bf.range*tw.bf.ps);posAt(Math.min(plen(tg)-1,tg.d+espd(tg)*t),SCR,tg.p);tx=SCR.x;ty=SCR.y;}
-  const an=Math.atan2(ty-oy,tx-ox),opod=p.org==='pod';if(!p.pod&&!opod){tw.aim=an;tw.anim=.12;}
+  const an=Math.atan2(ty-oy,tx-ox),opod=p.org==='pod';if(!p.pod&&!opod){tw.aim=an;tw.anim=.12;tw.sn=(tw.sn|0)+1;}   // tw.sn: which hand is next, for towers with one in each (Relentless Glue, Perma Charge)
   const O=topTip(tw,an,p.org||p.tp||(p.pod?'pod':null)),far=Math.hypot(tx-ox,ty-oy);if(p.org)shotFx(tw,p.org,O[0],O[1],Math.atan2(ty-O[1],tx-O[0]),an);
   let org0=false;if((p.org||tw.type==='bomb')&&!opod&&!p.lob){const F=tipOut(tw,O,an,far);ox+=Math.cos(an)*F;oy+=Math.sin(an)*F;org0=true;}
   if(p.lob||opod||p.pod){ox=O[0];oy=O[1];}   // lobbed shells and pod missiles really start at the barrel or the pod: they fly over everything
@@ -1751,7 +1778,7 @@ function pulseAtk(tw,a,i,range){
   const fz=a.freeze?(a.dmg>0?Object.assign({},a.freeze,{layers:Math.max(1,a.freeze.layers)}):a.freeze):null;
   const items=L.slice(0,n);
   for(const e of items){if(!e.alive)continue;if(fz)freezeE(e,fz,tw);if(a.dmg>0&&canHit(e,o.ty,o))dmgE(e,a.dmg+tw.bf.dmg,o);}
-  G.fx.push({k:'ring',x:tw.x,y:tw.y,r:range,t:0,life:.32,vis:a.vis});tw.anim=.15;AU.sfx(a.vis==='ice'?'freeze':'fire');
+  if(a.vis==='fire'&&a.dmg>=8){if(!(G.time-tw.inf<.3))tw.inf0=G.time;tw.inf=G.time;tw.infR=range;}else G.fx.push({k:'ring',x:tw.x,y:tw.y,r:range,t:0,life:a.vis==='fire'?.4:.32,vis:a.vis});tw.anim=.15;AU.sfx(a.vis==='ice'?'freeze':'fire');
 }
 function beamAtk(tw,a,i,range){
   if(tw.cd[i]>0)return;const tg=findTarget(tw,range,a);if(!tg){tw.cd[i]=0;return;}
@@ -1765,7 +1792,7 @@ function beamFire(tw,a,tg,range){
   L.sort((p,q)=>p._d-q._d);
   const o=atkO(tw,a),n=Math.min(L.length,Math.round((a.pierce+tw.bf.pierce)*tw.bf.pm)),items=L.slice(0,n);
   for(const e of items)if(e.alive&&canHit(e,o.ty,o))dmgE(e,a.dmg+tw.bf.dmg,o);
-  G.fx.push({k:'beam',x1:O[0],y1:O[1],x2:ex,y2:ey,w:a.w,t:0,life:a.vis==='holy'?.35:.08,vis:a.vis});   // beta 12: the Holy Beam was on screen for 5 frames, so it looked missing
+  const bf=tw.bfx,nb={k:'beam',x1:O[0],y1:O[1],x2:ex,y2:ey,w:a.w,t:0,life:a.vis==='holy'?.35:.12,vis:a.vis};if(a.vis!=='holy'&&bf&&bf.t<bf.life&&G.fx.indexOf(bf)>=0)Object.assign(bf,nb);else{G.fx.push(nb);tw.bfx=nb;}   // beta 12: the Holy Beam was on screen for 5 frames, so it looked missing
   AU.shot(a.vis);
 }
 // Submerge and Support: a sonar ping every second takes camo off every circle in range, for good (their kids too, except a DDT's).
@@ -1830,7 +1857,9 @@ function orbitAtk(tw,a,range){
   // What you see: the glaives spin faster while circles are in range (like BTD6). That's only visual:
   // the damage below still uses the original fixed-speed glaive positions, so it's exactly what it was before.
   const busy=!!findTarget(tw,range,a),w0=tw.ow||ORB_SLOW;tw.ow=w0+((busy?ORB_FAST:ORB_SLOW)-w0)*Math.min(1,DT*5);tw.oph=(tw.oph||0)+tw.ow*DT;
-  const o={ty:(tw.bf.all||tw.bf.dip)?'normal':a.ty,all:tw.bf.all||tw.bf.dip,pty:dipT(tw.bf,a.ty),frozen:!!a.frozen,moab:a.moab||0,cer:0,tw,lead:tw.bf.lead};
+  const o={ty:(tw.bf.all||tw.bf.dip)?'normal':a.ty,all:tw.bf.all||tw.bf.dip,pty:dipT(tw.bf,a.ty),frozen:!!a.frozen,moab:a.moab||0,cer:a.cer||0,tw,lead:tw.bf.lead};
+  if(a.area){const R=a.R+14;near(tw.x,tw.y,R,e=>{const dx=e.x-tw.x,dy=e.y-tw.y,rr=R+e.r*.5;if(dx*dx+dy*dy>rr*rr)return false;const lo=e.lo&&e.lo[tw.id];if(lo!=null&&G.time-lo<a.hitCd)return false;(e.lo||(e.lo={}))[tw.id]=G.time;
+      if(canHit(e,o.ty,o))dmgE(e,a.dmg+tw.bf.dmg,o);return false;});return;}   // like BTD6, the three glaives shred everything they circle round
   for(let k=0;k<a.n;k++){
     const an=G.time*ORB_SLOW+k*TAU/a.n,ox=tw.x+Math.cos(an)*a.R,oy=tw.y+Math.sin(an)*a.R;
     near(ox,oy,18,e=>{const dx=e.x-ox,dy=e.y-oy,rr=18+e.r;if(dx*dx+dy*dy>rr*rr)return false;const lo=e.lo&&e.lo[tw.id];if(lo!=null&&G.time-lo<a.hitCd)return false;(e.lo||(e.lo={}))[tw.id]=G.time;
@@ -1840,13 +1869,14 @@ function orbitAtk(tw,a,range){
 // Brews (v5 tier 5 batch, Parker: 'last shots like btd 6', then 'both, like BTD6'): a brew ends after its number of shots or its seconds,
 // whichever comes first. A shot is one attack of the tower's main weapon (see updTowers). A tower gets a new one once the old one is
 // used up, or right away if it's a stronger kind. Permanent Brew's have no end; they leave with the Alchemist who made them.
+function brewFx(tw,t,col){tw.aim=Math.atan2(t.y-tw.y,t.x-tw.x);const O=topTip(tw,tw.aim,'potion');G.fx.push({k:'toss',x1:O[0],y1:O[1],x2:t.x,y2:t.y,t:0,life:.42,col},{k:'drops',x:t.x,y:t.y,t:-.42,life:.45,col});}
 function brewAtk(tw,a,i,range){
   if(tw.cd[i]>0)return;
   const c=[];for(const t of G.towers){if(t===tw||t.st.aura||t.st.farm||t.type==='alch')continue;if(Math.hypot(t.x-tw.x,t.y-tw.y)>range+4)continue;
     if(t.brew&&t.brew.until>G.time&&t.brew.str>=a.str)continue;c.push(t);}
   if(!c.length){tw.cd[i]=.25;return;}
   c.sort((p,q)=>q.spent-p.spent);
-  for(let k=0;k<Math.min(a.n,c.length);k++){const t=c[k];t.brew={until:G.time+a.dur,shots:a.shots,b:a.buff,str:a.str,src:tw.id};G.fx.push({k:'spark',x:t.x,y:t.y-16,t:0,life:.5,col:'#e5484d'});}
+  for(let k=0;k<Math.min(a.n,c.length);k++){const t=c[k];t.brew={until:G.time+a.dur,shots:a.shots,b:a.buff,str:a.str,src:tw.id};brewFx(tw,t,'#ff6f1f');}
   tw.cd[i]+=a.cd;tw.anim=.2;G.auraT=0;AU.sfx('brew');
 }
 function brewShot(tw){const B=tw.brew;if(!B||B.shots===Infinity||B.until<=G.time)return;if(--B.shots<=0){B.until=G.time;G.auraT=0;}}
@@ -1855,7 +1885,7 @@ function dipAtk(tw,a,i,range){
   const c=G.towers.filter(t=>t!==tw&&!t.st.aura&&!t.st.farm&&t.dipU<G.time+1&&Math.hypot(t.x-tw.x,t.y-tw.y)<=range+4);
   if(!c.length){tw.cd[i]=.5;return;}
   c.sort((p,q)=>q.spent-p.spent);const t=c[0];t.dipU=G.time+a.dur;t.dipS=tw.id;tw.cd[i]+=a.cd;tw.anim=.2;
-  G.fx.push({k:'spark',x:t.x,y:t.y-16,t:0,life:.5,col:'#57c84d'});G.auraT=0;
+  brewFx(tw,t,'#57c84d');G.auraT=0;
 }
 // Anything on the map this tower could aim at, by its target setting (Inferno Ring's meteor, Circle Master Alchemist).
 function anyTarget(tw,ty,mode){
@@ -1886,7 +1916,7 @@ function shrinkBoom(p,x,y){
   for(const e of L){const c=SHRINK[e.t]||1;if(c>left)continue;left-=c;if(!e.alive)continue;
     e.alive=false;burst(e);if(e.beeL)beesOnPop(e,[]);const k=mkE('red',clamp(e.d,0,plen(e)-1),false,false,false,e.p);k.anc=e.anc?e.anc.concat(e.id):[e.id];G.enemies.push(k);   // no pops and no cash for the layers it lost (BTD6)
     if(G.fx.length<600)G.fx.push({k:'spark',x:e.x,y:e.y,t:0,life:.5,col:'#ffd43b'});if(left<=0)break;}
-  G.fx.push({k:'boom',x,y,r:a.r,t:0,life:.4,col:'#ffe58a'});AU.sfx('splash');
+  blastFx(x,y,a.r,'shrink');AU.sfx('splash');
 }
 // Wizard Lord Phoenix: his phoenix never leaves. It keeps fighting while he's a Lava Phoenix himself (BTD6).
 function phxKeep(tw){if(!tw.phx||G.phx.indexOf(tw.phx)<0){tw.phx={until:Infinity,perm:true,ang:(tw.id*1.7)%TAU,x:tw.x,y:tw.y,ft:0,tw};G.phx.push(tw.phx);}}
@@ -2162,11 +2192,17 @@ function shotFx(tw,org,x,y,an,aim){if(G.fx.length>650)return;   // an = where th
   else if(org==='truck')G.fx.push({k:'muzzle',x,y,ang:an,s:1.1,t:0,life:.08});
   else if(org==='staff'||org==='wand')G.fx.push({k:'glint',x,y,t:0,life:.16,col:org==='staff'?'#ffe58a':'#c084fc'});}   // a glint at the staff or wand tip
 // Flamethrower: sprays while circles are in range until the tank runs dry (a.spray seconds), then refuels (a.refuel).
+// The flames of the stream you see (drawSpray in src/effects.js). Looks only: the shots below do the hitting.
+const SPR_DT=.05,SPR_LIFE=.36;
+function sprayFx(tw,a,tg,dt){const q=tw.fq||(tw.fq=[]),n=Math.floor(G.time/SPR_DT);while(q.length&&G.time-q[0][0]>=SPR_LIFE)q.shift();if(tw.fn==null||n-tw.fn>9)tw.fn=n-1;
+  const O=topTip(tw,Math.atan2(tg.y-tw.y,tg.x-tw.x),a.org),A=Math.atan2(tg.y-O[1],tg.x-O[0]),L=Math.max(30,Math.hypot(tg.x-O[0],tg.y-O[1])+16),k=1-Math.exp(-dt*14);
+  for(const f of q){f[1]=O[0];f[2]=O[1];f[3]+=Math.atan2(Math.sin(A-f[3]),Math.cos(A-f[3]))*k;f[4]+=(L-f[4])*k;}   // the whole stream swings along with him, so it stays on the circle he's burning
+  while(tw.fn<n)q.push([++tw.fn*SPR_DT,O[0],O[1],A,L,tw.fn]);}
 function sprayAtk(tw,a,i,range,dt,sm){
   if(tw.rf>0){tw.rf-=dt*sm;tw.spr=false;if(tw.rf<=0){tw.rf=0;tw.fuel=a.spray;}tw.cd[i]=Math.max(0,tw.cd[i]);return;}
   if(tw.fuel==null||tw.fuel>a.spray)tw.fuel=a.spray;
   const tg=findTarget(tw,range,a);if(!tg){tw.spr=false;tw.cd[i]=Math.max(0,tw.cd[i]);return;}
-  tw.spr=true;tw.fuel-=dt*sm;if(tw.fuel<=0){tw.fuel=0;tw.rf=a.refuel;tw.spr=false;}
+  tw.spr=true;sprayFx(tw,a,tg,dt);tw.fuel-=dt*sm;if(tw.fuel<=0){tw.fuel=0;tw.rf=a.refuel;tw.spr=false;}
   if(tw.cd[i]>0)return;
   const an0=Math.atan2(tg.y-tw.y,tg.x-tw.x);tw.aim=an0;
   const O=topTip(tw,an0,a.org),F=tipOut(tw,O,an0,Math.hypot(tg.x-tw.x,tg.y-tw.y)),sx=tw.x+Math.cos(an0)*F,sy=tw.y+Math.sin(an0)*F,life=Math.max(.12,(range*1.06-F*.5)/a.spd);
@@ -2374,7 +2410,7 @@ function steer(p,t,dt){
 }
 function projHit(p,e){
   if(p.rehit)p.hit.set(e.id,G.time);else p.hit.add(e.id);
-  if(p.big){dmgE(e,e.blimp?p.big:(p.bigS||60),p);if(p.ex)explode(p.x,p.y,p.ex,p);G.fx.push({k:'boom',x:p.x,y:p.y,r:p.ex?p.ex.r:46,t:0,life:.4,col:'#ff9f43'});
+  if(p.big){dmgE(e,e.blimp?p.big:(p.bigS||60),p);if(p.ex)explode(p.x,p.y,p.ex,p);else blastFx(p.x,p.y,46);
     if(p.fs)G.fx.push({k:'ring',x:p.x,y:p.y,r:p.ex.r*1.8,t:0,life:.55,vis:'shock'});AU.sfx('boom');p.dead=true;return true;}
   if(p.ex){explode(p.x,p.y,p.ex,p);p.dead=true;return true;}
   if(p.glue){glueE(e,p.glue,p.tw);if(--p.pierce<=0){p.dead=true;return true;}return false;}
@@ -2390,8 +2426,10 @@ function projHit(p,e){
   if(kn){const kk=p.knock.amt;if(e.alive)e.d=Math.max(0,e.d-kk);for(const k of KIDS)if(k.alive&&!k.blimp){k.d=Math.max(0,k.d-kk);posInto(k);}}
   if(pn){e.pin=Math.max(e.pin,p.pin.dur);for(const k of KIDS)k.pin=Math.max(k.pin,p.pin.dur);}   // beta 22: the circles inside get pinned (the nail itself can't hit them any more)
   if(kn||pn)KIDS.length=0;
+  if(p.bleed&&e.blimp){e.shr={until:G.time+p.bleed.dur,dmg:p.bleed.dmg,tw:p.tw};p.bleed=null;}   // the first blimp each glaive hits
   if(p.burst){spawnBurst(p,e);p.dead=true;return true;}
-  if(--p.pierce<=0){p.dead=true;return true;}
+  if(p.split&&!p.sp1&&p.pierce<=p.p0/2+1){p.sp1=true;splitBall(p,Math.PI/2);}
+  if(--p.pierce<=0){if(p.split)splitBall(p,Math.PI/3);p.dead=true;return true;}
   if(p.seek){const nt=seekTarget(p);if(nt){p.tgt=nt;if(!p.homing||p.snap){const a=Math.atan2(nt.y-p.y,nt.x-p.x);p.vx=Math.cos(a)*p.spd;p.vy=Math.sin(a)*p.spd;p.age=Math.min(p.age,p.life*.4);}}}
   return false;
 }
@@ -2407,9 +2445,9 @@ function updProjs(dt){
       if(!p.thru&&G.geo.hasLos&&losCell(p.x,p.y)){wallHit(p);continue;}}
     else{
       if(p.homing){if(!p.tgt||!p.tgt.alive||(!p.only&&wasHit(p.hit,p.tgt,p.rehit)))p.tgt=p.only?(p.mt?(p.tw?anyTarget(p.tw,p.mt):null):strongest()):p.seek?seekTarget(p):null;if(p.tgt)steer(p,p.tgt,dt);}
-      p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vis==='shuriken'||p.vis==='glaive'||p.vis==='potion'||p.vis==='card')p.ang+=dt*16;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vis==='shuriken'||p.vis==='glaive'||p.vis==='glord'||p.vis==='potion'||p.vis==='card')p.ang+=dt*16;
       const mg=p.homing&&p.seek?150:40;   // beta 12: homing rockets launched near the map edge may swing out and back in (Rocket Pods near the top were lost)
-      if(p.age>=p.life||p.x<-mg||p.x>MW+mg||p.y<-mg||p.y>MH+mg){if(p.exEnd)explode(p.x,p.y,p.ex,p);continue;}
+      if(p.age>=p.life||p.x<-mg||p.x>MW+mg||p.y<-mg||p.y>MH+mg){if(p.exEnd)explode(p.x,p.y,p.ex,p);else if(p.split&&p.age>=p.life)splitBall(p,Math.PI/3);continue;}
       if(!p.thru&&G.geo.hasLos&&losCell(p.x,p.y)){wallHit(p);continue;}   // v5 beta 14: straight shots stop on big cover
     }
     if(!p.noHit){
@@ -2420,10 +2458,15 @@ function updProjs(dt){
   }
   A.length=w;
 }
-function wallHit(p){if(p.ex)explode(p.x,p.y,p.ex,p);else if(G.fx.length<400)G.fx.push({k:'wallhit',x:p.x,y:p.y,t:0,life:.18});}   // bombs still go off on the wall
+function wallHit(p){if(p.split)splitBall(p,Math.PI/3);if(p.ex)explode(p.x,p.y,p.ex,p);else if(G.fx.length<400)G.fx.push({k:'wallhit',x:p.x,y:p.y,t:0,life:.18});}   // bombs still go off on the wall
+// An explosion on screen: the cloud in src/render.js (drawBlast). r = the area it really hits, pal = its colors (a key of BLASTP there, 'fire' if left out).
+function blastFx(x,y,r,pal){G.fx.push({k:'blast',x,y,r,t:0,life:BLAST_T,sd:(x*73.1+y*179.7)|0,pal});}
 function explode(x,y,ex,src){
   const tw=src.tw,ty=src.all&&ex.ty!=='glue'?'normal':ex.ty;
-  if(ty==='water'||ex.wet)G.fx.push({k:'splash',x,y,r:ex.r,t:0,life:.34});else G.fx.push({k:'boom',x,y,r:ex.r,t:0,life:.28,col:ex.col?ex.col:ty==='cold'?'#cdeeff':ty==='acid'?'#a6e07a':ty==='fire'?'#ffb35c':ty==='glue'?GLUE_COLS[glueIdx(ex.glue)].f:'#ffd36b'});
+  if(ty==='water'||ex.wet)G.fx.push({k:'splash',x,y,r:ex.r,t:0,life:.34});
+  else if(ex.freeze)blastFx(x,y,ex.r,'ice');   // Icicle Impale pops every type, but it's still ice
+  else if(!ex.col&&(ex.ty==='explosion'||ex.ty==='normal'||ex.ty==='fire'))blastFx(x,y,ex.r);   // by ex.ty: a tower that can hit everything (Intel Bureau) keeps its own look
+  else if(!ex.col)blastFx(x,y,ex.r,ex.ty==='cold'?'ice':ex.ty==='acid'?'acid':ex.ty==='glue'?'glue'+glueIdx(ex.glue):undefined);
   if(ty==='water'||ex.wet)AU.sfx('splash');else if(ty==='explosion'||ty==='normal'||ty==='fire')AU.sfx('boom');else if(ty==='glue')AU.sfx('glue');else if(ty==='cold')AU.sfx('freeze');
   const L=TMP;L.length=0;
   near(x,y,ex.r,e=>{const dx=e.x-x,dy=e.y-y,rr=ex.r+e.r,d2=dx*dx+dy*dy;if(d2<=rr*rr){e._d=Math.sqrt(d2)-e.r;L.push(e);}return false;});
@@ -2436,12 +2479,13 @@ function explode(x,y,ex,src){
     if(ex.glue)glueE(e,ex.glue,tw);
     if(ex.burn)burnE(e,ex.burn,tw);   // lit before the hit, so the circles inside keep burning
     if(ex.dmg>0&&canHit(e,ty,o))dmgE(e,ex.dmg,o);
-    if(ex.stun)stunE(e,ex.stun);
+    if(ex.stun){if(e.blimp&&ex.stunB){if(!e.bad)e.stun=Math.max(e.stun,ex.stunB);}else stunE(e,ex.stun);}
+    if(ex.shove&&!e.bad)e.d=Math.max(0,e.d-(e.blimp?ex.shoveB:ex.shove));   // Circle Crush
     if(ex.weak)e.weak=Math.max(e.weak,ex.weak);
   }
   if(G.projs.length<2400){
     if(ex.frags)for(let k=0;k<ex.frags.n;k++){const a=k*TAU/ex.frags.n;G.projs.push(mkP(tw,{spd:420,dmg:ex.frags.dmg,pierce:ex.frags.pierce,ty:'sharp',r:4,vis:'frag',life:.14},x,y,a,null,{thru:true}));}
-    if(ex.cluster)for(let k=0;k<ex.cluster.n;k++){const a=k*TAU/ex.cluster.n+.3;G.projs.push(mkP(tw,{spd:190,dmg:0,ty:'explosion',r:4,vis:'minibomb',life:.24,ex:{r:ex.cluster.r,dmg:ex.cluster.dmg,pierce:ex.cluster.pierce,ty:'explosion',moab:ex.moab||0}},x,y,a,null,{noHit:true,exEnd:true,thru:true}));}
+    if(ex.cluster)for(let k=0;k<ex.cluster.n;k++){const a=k*TAU/ex.cluster.n+.3;G.projs.push(mkP(tw,{spd:190,dmg:0,ty:'explosion',r:4,vis:'minibomb',life:.24,ex:{r:ex.cluster.r,dmg:ex.cluster.dmg,pierce:ex.cluster.pierce,ty:ex.cluster.ty||'explosion',moab:ex.moab||0}},x,y,a,null,{noHit:true,exEnd:true,thru:true}));}
   }
 }
 function shards(e){const s=e.fzs;for(let k=0;k<s.n;k++){const a=rnd()*TAU;G.projs.push(mkP(e.fztw&&G.towers.indexOf(e.fztw)>=0?e.fztw:null,{spd:380,dmg:s.dmg,pierce:s.pierce,ty:'sharp',frozen:true,r:5,vis:'shard',life:.25},e.x,e.y,a,null,{frozen:true,thru:true}));}}
@@ -2486,15 +2530,6 @@ function updPhx(dt){
       if(best){const an=Math.atan2(best.y-ph.y,best.x-ph.x);G.projs.push(mkP(ph.tw,{spd:520,dmg:A.dmg,pierce:A.pierce,ty:'fire',r:ph.lava?14:9,vis:'flame',life:Math.sqrt(bd)/520+.4,moab:A.moab,homing:8},ph.x,ph.y,an,best,{thru:true}));}}}
   compact(G.phx,p=>G.time<p.until&&(!p.perm||(p.tw.phx===p&&G.towers.indexOf(p.tw)>=0&&p.tw.lv[1]>=5)));
 }
-function updSweeps(dt){
-  for(const s of G.sweeps){if(s.delay>0){s.delay-=dt;if(s.delay>0)continue;}s.rot+=dt*18;
-    if(s.ph===0){s.md-=s.spd*dt;if(s.md<=s.end){s.md=s.end;s.ph=1;s.t=0;}posAt(s.md,SCR,s.p);s.x=SCR.x;s.y=SCR.y;if(s.ph===1){s.sx=s.x;s.sy=s.y;}
-      const o={ty:'normal',all:true,frozen:true,moab:0,cer:0,tw:s.tw};
-      near(s.x,s.y,34,e=>{const dx=e.x-s.x,dy=e.y-s.y,rr=34+e.r;if(dx*dx+dy*dy>rr*rr||wasHit(s.hit,e))return false;s.hit.add(e.id);
-        if(e.blimp){if(!e.bad)e.d=Math.max(0,e.d-100);dmgE(e,150,o);}else dmgE(e,5,o);return false;});}
-    else{s.t+=dt;const k=Math.min(1,s.t/.5);s.x=lerp(s.sx,s.tw.x,k);s.y=lerp(s.sy,s.tw.y,k);if(k>=1)s.done=true;}}
-  compact(G.sweeps,s=>!s.done);
-}
 function coinVal(f){let v=f.val;if(f.emp){let k=0;for(const t of G.towers)if(t.st.farm&&t.st.farm.central)k=Math.max(k,t.st.farm.central);v=Math.round(v*(1+k));}return v;}   // Money Central: every Cash Empire makes 25% more
 function dropCoin(tw){
   if(G.towers.indexOf(tw)<0)return;const f=tw.st.farm;if(!f)return;
@@ -2507,11 +2542,12 @@ function updCoins(dt){
   for(const c of G.coins){c.t+=dt;if(c.t>=1.3&&!c.done)collect(c);}
   compact(G.coins,c=>!c.done);
 }
+const BIGPOP={zomg:1.3,bad:1.3};   // the two biggest blimps go off bigger and deeper, like BTD6
 function burst(e){
   const n=e.blimp?16:4;if(G.parts.length>420&&!e.blimp)return;
   const col=e.t==='rainbow'?['#e5484d','#f5c518','#2fbf71','#3e7bfa'][(rnd()*4)|0]:e.t==='zebra'?(rnd()<.5?'#25282d':'#f7f7f5'):E[e.t].col;
-  for(let i=0;i<n;i++){const a=rnd()*TAU,s=(e.blimp?120:70)+rnd()*80;G.parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:e.blimp?.6:.32,col,s:e.blimp?5:2.6});}
-  AU.pop(e.blimp);
+  for(let i=0;i<n;i++){const a=rnd()*TAU,s=(e.blimp?120:70)+rnd()*80,o=e.blimp?s*.12:0;G.parts.push({x:e.x+Math.cos(a)*o,y:e.y+Math.sin(a)*o,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:e.blimp?.6:.32,col,s:e.blimp?5:2.6});}
+  AU.pop(e.blimp?BIGPOP[e.t]?2:1:0);
 }
 function addTxt(x,y,s,col,life,sz){if(G.txt.length<60)G.txt.push({x,y,s,col,t:0,life:life||1,sz:sz||0});}   // sz: bigger text (farm cash, beta 12)
 function updFx(dt){
@@ -2531,17 +2567,7 @@ function useAbility(id){
   tw.abilCd=tw.st.abil.cd;tw.anim=.3;AU.sfx('ability');
   const all=G.enemies.filter(e=>!e.inC);   // circles inside a chipper are safe from abilities
   switch(id){
-    // One sweep per stretch of track a path has to itself, run from its exit end back toward its entrance (the other way
-    // in Reverse). A stretch that branches off another path (Battle Park's send entrance) starts when that path's sweep
-    // reaches the branch, at the same speed, so shared track only gets swept once.
-    case 'sweep':{const hit=new Set();   // one hit list for all of them: each circle gets swept once
-      for(let p=0;p<G.trs.length;p++){const L=G.trs[p].len;for(const o of G.trs[p].own){
-      const k=G.rev?'a':'b',term=G.rev?o.a<=0:o.b>=L;let spd=L/2,delay=0;
-      if(!term){const Lq=G.trs[o['q'+k]].len,dq=o['d'+k];spd=Lq/2;delay=(G.rev?dq:Lq-dq)/spd;}
-      G.sweeps.push({md:G.rev?L-o.a:o.b,end:G.rev?L-o.b:o.a,spd,delay,p,hit,tw,ph:0,t:0,x:0,y:0,sx:0,sy:0,rot:0,done:false});}}}break;
-    case 'wreck':{const t=strongest();if(t){const an=Math.atan2(t.y-tw.y,t.x-tw.x);G.projs.push(mkP(tw,{spd:560,dmg:1,ty:'normal',r:10,vis:'mega',life:8,homing:9},tw.x,tw.y,an,t,{only:t,big:1500,pierce:1}));}break;}
-    case 'flashfreeze':for(const e of all){if(!e.alive||e.bad)continue;if(e.blimp){e.slowT=5;e.slowM=.5;}else if(!immCold(e.t)){e.fz=Math.max(e.fz,5);}}G.flash={col:'#bfe8ff',t:0,life:.6};AU.sfx('freeze');break;
-    case 'gluerain':{const p=tw.st.atk[0].p.glue,g=Object.assign({},p,{blimp:Math.max(p.blimp||0,.3)});for(const e of all)if(e.alive)glueE(e,g,tw,10);G.flash={col:GLUE_COLS[glueIdx(g)].fl,t:0,life:.6};AU.sfx('glue');break;}
+    case 'elim':case 'wreck':{const t=strongest();if(t){const an=Math.atan2(t.y-tw.y,t.x-tw.x);G.projs.push(mkP(tw,{spd:560,dmg:1,ty:'normal',r:10,vis:id==='elim'?'gmega':'mega',life:8,homing:9},tw.x,tw.y,an,t,{only:t,big:tw.st.abil.big,pierce:1}));}break;}
     case 'grandsab':G.sabU=G.gsU=G.time+30;computeAuras();G.flash={col:'#c9b6e4',t:0,life:.6};break;
     case 'sabotage':G.sabU=Math.max(G.sabU,G.time+15);G.flash={col:'#d7d7d7',t:0,life:.5};break;
     case 'phoenix':G.phx.push({until:G.time+20,ang:rnd()*TAU,x:tw.x,y:tw.y,ft:0,tw});break;
@@ -2620,7 +2646,7 @@ function step(dt){
   if(G.sandQ.length){for(const q of G.sandQ)q.at-=dt;while(G.sandQ.length&&G.sandQ[0].at<=0){const q=G.sandQ.shift();spawnE(q.t,q.c,q.rg,q.f);}}
   buildGrid();
   updEnemies(dt);if(G.over)return;
-  updTowers(dt);updDoom();updFloods(dt);updVehs(dt);updProjs(dt);updBalls(dt);updTraps(dt);updPhx(dt);updSweeps(dt);updCoins(dt);updFx(dt);
+  updTowers(dt);updDoom();updFloods(dt);updVehs(dt);updProjs(dt);updBalls(dt);updTraps(dt);updPhx(dt);updCoins(dt);updFx(dt);
   if(G.inRound&&G.sqi>=G.sq.length&&G.enemies.length===0&&!G.sandQ.length)endRound();
 }
 
@@ -2672,7 +2698,7 @@ function loadRun(d){
 /* ================= Render ================= */
 const INK='#1d2024',TS=1.4;
 const FONT='Fredoka, Nunito, "Segoe UI", system-ui, sans-serif';
-const R={cv:null,ctx:null,dpr:1,s:1,tk:1,ox:0,oy:0,bg:null,cache:new Map(),bcache:new Map(),gcache:new Map(),tcache:new Map(),ready:false};
+const R={cv:null,ctx:null,dpr:1,s:1,tk:1,ox:0,oy:0,bg:null,cache:new Map(),bcache:new Map(),gcache:new Map(),tcache:new Map(),blc:new Map(),ready:false};
 const g={
  ln(c,x1,y1,x2,y2,col,w){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w||2;c.stroke();},
  ci(c,x,y,r,fill,st,w){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(st){c.strokeStyle=st;c.lineWidth=w||1.2;c.stroke();}},
@@ -2901,16 +2927,16 @@ ice:{armLen:8,two:(a,b)=>a<4&&b<4?[2.2,2.6]:null,
   {const k=a>=2?4.6:a>=1?4.2:3.4;star(c,5.4,0,k+.8,(k+.8)*.5,6,0,'#d9f6ff','#1f6fb8',1.1);g.ci(c,5.4,0,k*.34,'#ffffff');}
   if(b>=3)for(let i=0;i<3;i++){const an=t*3+i*TAU/3;g.pg(c,[5+Math.cos(an)*7,Math.sin(an)*7-1,5+Math.cos(an)*8.8,Math.sin(an)*8.8,5+Math.cos(an)*7,Math.sin(an)*7+1],'#bfe9ff','#5bc0eb',.6);}}},
 glue:{two:[7,.4],
- back(c,a,b,f,t){const C=GLUE_COLS[glueTier(a)],H=10+Math.min(a,3)*.9,x=-f*6.4,y=-15.6;   // the glue tank worn as a backpack
+ back(c,a,b,f,t){const C=GLUE_COLS[glueTier(a,b)],H=10+Math.min(a,3)*.9,x=-f*6.4,y=-15.6;   // the glue tank worn as a backpack
   g.ln(c,-f*3.2,y+1.6,f*.6,-12.8,'#3a3f47',1.6);g.ln(c,-f*3.4,y+H-2.6,f*.4,-7.4,'#3a3f47',1.3);   // shoulder straps
   g.el(c,x,y+H/2-.4,3.5,H/2+1.6,C.f,INK,1.2);g.el(c,x-f*1.2,y+H*.3,.7,2.5,'rgba(255,255,255,.7)');if(a>=4)g.rr(c,x-3.6,y+H*.45,7.2,1.8,.4,'#d7ff8a',INK,.6);g.ci(c,x,y+H-.6,1.3,'#3a3f47');
   if(b>=4){cloud(c,0,-34);for(let i=0;i<3;i++){const k=(t*1.5+i/3)%1;c.globalAlpha=1-k;g.ci(c,-4+i*4,-30+k*7,1,C.f);c.globalAlpha=1;}}},
  head(c,a,b,f,t){cap(c,'#3f9e38',1,f,'#2f7a2a');if(a>=3)g.rr(c,f>0?.4:-6.4,-19.2,6,2.4,1.2,'#d4e157',INK,.9);},
  armTo(a,b,f,aim,rec){const L=6.8-(rec||0)*.6;return [Math.cos(aim)*L,-4.6+Math.sin(aim)*3];},   // held low at the hip
- front(c,a,b,f,t,h,anim,aim){const C=GLUE_COLS[glueTier(a)],H=10+Math.min(a,3)*.9,sx=-f*6.4,sy=-15.6+H-.6,e=gripPt(h,aim==null?(f>0?0:Math.PI):aim,[-4,-2.4]);
+ front(c,a,b,f,t,h,anim,aim){const C=GLUE_COLS[glueTier(a,b)],H=10+Math.min(a,3)*.9,sx=-f*6.4,sy=-15.6+H-.6,e=gripPt(h,aim==null?(f>0?0:Math.PI):aim,[-4,-2.4]);
   c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+e[0])/2,Math.max(sy,e[1])+5.5,e[0],e[1]);c.strokeStyle=INK;c.lineWidth=2.6;c.stroke();c.strokeStyle=C.d;c.lineWidth=1.4;c.stroke();   // hose from the tank to the gun
   if(b>=3){const col=C.f;g.ci(c,-2,-6.5,1.2,col);g.ci(c,1.5,-9,1,col);g.ci(c,3.2,5,1.2,col);g.ci(c,-3,3,1,col);}},
- hand(c,a,b,f,t){const C=GLUE_COLS[glueTier(a)],col=C.f;
+ hand(c,a,b,f,t){const C=GLUE_COLS[glueTier(a,b)],col=C.f;
   g.rr(c,-1.6,-1.2,2.6,4.4,.9,'#4b5563',INK,.7);   // rear grip under the body
   g.rr(c,-4.6,-5.4,10.4,4.8,2,col,INK,1);g.rr(c,-3.6,-4.7,6.4,1.1,.5,'rgba(255,255,255,.45)');g.ci(c,-4.2,-2.4,1.1,'#3a3f47');
   const nw=b>=1?2.2:1.7;if(b>=2){g.rr(c,5.4,-5,8.8,nw,.6,C.d,INK,.6);g.rr(c,5.4,-2.6,8.8,nw,.6,C.d,INK,.6);}else{g.rr(c,5.4,-3.8-nw/2,9.4,nw,.6,'#5b6470',INK,.6);g.rr(c,13,-4.4-nw/2,2.2,nw+1.2,.4,'#3a3f47',INK,.6);}
@@ -3243,7 +3269,7 @@ function drawTowerTop(c,tw){
   }
   const ob=tw.st._orb!==undefined?tw.st._orb:(tw.st._orb=tw.st.atk.find(x=>x.k==='orbit')||null);
   if(ob)for(let k=0;k<ob.n;k++){const ph=tw.oph||G.time*ORB_SLOW,an=ph+k*TAU/ob.n,x=tw.x+Math.cos(an)*ob.R,y=tw.y+Math.sin(an)*ob.R;c.save();c.translate(x,y);c.rotate(ph*4.4);
-    c.beginPath();for(let j=0;j<6;j++){const A=j*TAU/6,R=j%2?5:11;c.lineTo(Math.cos(A)*R,Math.sin(A)*R);}c.closePath();c.fillStyle='#e0b11e';c.fill();c.lineWidth=1.3;c.strokeStyle='#8a6d0b';c.stroke();g.ci(c,0,0,2,'#fff');c.restore();}
+glaiveLord(c,0,0,12.5,ob.ty==='normal');c.restore();}
 }
 // how much room a tower's picture takes up, in figure units [left, top, right, bottom], so an icon can fit all of it
 const TOPBOX={};
@@ -3336,9 +3362,12 @@ const GLUE_COLS=[
   {f:'#f6d743',d:'#b8860b',hi:'#fffbe0',fl:'#fff1b3'},   // regular glue
   {f:'#a3dc55',d:'#5b9a1f',hi:'#f0ffd9',fl:'#dcf7b8'},   // Corrosive Glue
   {f:'#5fcd3b',d:'#2c8a1b',hi:'#dcffd0',fl:'#c6f2b0'},   // Dissolver
-  {f:'#2bb34a',d:'#14612a',hi:'#d2f8da',fl:'#b5ecc0'}];  // Liquefier
-function glueIdx(gl){if(!gl||!(gl.cper>0))return 0;return gl.cper>1?1:gl.cper>.3?2:3;}
-function glueTier(a){return a>=4?3:a>=3?2:a>=2?1:0;}
+  {f:'#2bb34a',d:'#14612a',hi:'#d2f8da',fl:'#b5ecc0'},   // Liquefier
+  {f:'#b8f03a',d:'#3f7d0c',hi:'#ffffff',fl:'#e6ffb0'},   // The Circle Solver: glowing acid
+  {f:'#ff9ccb',d:'#b0487c',hi:'#ffeef6',fl:'#ffd3e7'},   // MOAB Glue and Relentless Glue
+  {f:'#ff2e8b',d:'#8f0f4c',hi:'#ffd9ea',fl:'#ff9cc9'}];  // Super Glue
+function glueIdx(gl){if(!gl)return 0;if(gl.stop||gl.sup)return 6;if(gl.cper>0)return gl.cper>1?1:gl.cper>.3?2:gl.cper>.15?3:4;return gl.blimp||gl.bl?5:0;}   // gl: a shot's glue or the coat on a circle (glueE)
+function glueTier(a,b){return a>=5?4:a>=4?3:a>=3?2:b>=5?6:a>=2?1:b>=3?5:0;}
 function glueArt(x,t,r,ci){
   const C=GLUE_COLS[ci],edge=X=>r*(.1+.11*Math.sin(X/r*3.1+.7));   // wavy bottom edge of the glue poured over the top
   x.globalAlpha=.3;x.beginPath();x.arc(0,0,r+.5,0,TAU);x.fillStyle=C.f;x.fill();x.globalAlpha=1;   // thin film over everything
@@ -3524,7 +3553,7 @@ R.layout=function(w,h){
   R.dpr=Math.max((R.q||1)<1?.5:1,Math.min(UI.up&&w*h<125000?3:2,window.devicePixelRatio||1)*(R.q||1));R.W=w;R.H=h;   // R.q < 1 = smooth mode lowered the resolution (on 1x monitors too, down to half)
   R.cv.width=Math.max(1,Math.round(w*R.dpr));R.cv.height=Math.max(1,Math.round(h*R.dpr));R.cv.style.width=w+'px';R.cv.style.height=h+'px';
   R.tk=1;R.s=Math.min(w/MW,h/MH);if(UI.up)R.tk=clamp(.62/R.s,1,1.6);R.ox=(w-MW*R.s)/2;R.oy=(h-MH*R.s)/2;
-  R.cache.clear();R.bcache.clear();R.gcache.clear();R.tcache.clear();R.bgKey='';
+  R.cache.clear();R.bcache.clear();R.gcache.clear();R.tcache.clear();R.blc.clear();R.bgKey='';
 };
 R.buildBg=function(){
   if(!G)return;const key=G.geo.key+(G.rev?'r':'')+R.cv.width+'x'+R.cv.height;if(R.bgKey===key)return;R.bgKey=key;
@@ -3544,7 +3573,7 @@ function towerLos(tw,st){if(tw&&tw.thru)return false;return st.atk.some(a=>!(LOS
 function rangeRing(c,x,y,r,ok){g.ci(c,x,y,r,ok?'rgba(255,255,255,.22)':'rgba(229,72,77,.22)',ok?'rgba(29,32,36,.45)':'rgba(229,72,77,.8)',1.4);}
 // Projectiles read small on a phone (the world draws at ~0.63x there), so small ones are drawn up to 1.85x bigger, scaled
 // around their own spot; medium ones by the square root of that; big ones and flames not at all. Hitboxes don't change.
-const PROJ_BIG={megaball:1,mega:1,fsm:1,flame:1,mshell:1,hshell:1,brocket:1},PROJ_MID={sflame:1,cflame:1,iflame:1,rang:1,glaive:1,ball:1,bolt:1,spike:1,fireball:1,balloon:1,wbomb:1};
+const PROJ_BIG={ultraball:1,megaball:1,mega:1,gmega:1,fsm:1,flame:1,mshell:1,hshell:1,brocket:1},PROJ_MID={crush:1,gmissile:1,impale:1,flash:1,hex:1,rang:1,prang:1,glaive:1,glord:1,ball:1,bolt:1,spike:1,fireball:1,balloon:1,wbomb:1};
 function drawProj(c,p){
   if(p.vk>0&&p.vo){   // it leaves from his hand or barrel and settles onto its real line by the time it reaches the target (see fromTip in engine.js)
     const x=p.x,y=p.y,vx=p.vx,vy=p.vy,ang=p.ang,vk=p.vk,ox=p.vo[0],oy=p.vo[1];p.x+=ox*vk;p.y+=oy*vk;p.vk=0;
@@ -3552,7 +3581,8 @@ function drawProj(c,p){
     drawProj(c,p);p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.ang=ang;p.vk=vk;return;}
   const k=PROJ_BIG[p.vis]?1:PROJ_MID[p.vis]?Math.sqrt(R.ps||1):(R.ps||1);
   if(k===1){drawProj0(c,p);return;}
-  c.save();c.translate(p.x,p.y);c.scale(k,k);c.translate(-p.x,-p.y);drawProj0(c,p);c.restore();
+  const z=p.z;if(z)p.z=z/k;   // only the picture grows, not how high it flies
+  c.save();c.translate(p.x,p.y);c.scale(k,k);c.translate(-p.x,-p.y);drawProj0(c,p);c.restore();p.z=z;
 }
 function drawProj0(c,p){
   const v=p.vis;
@@ -3564,10 +3594,17 @@ function drawProj0(c,p){
       g.pg(c,[5.6,0,-.6,-1.15,-.6,1.15],hot?'#ffd0a8':'#dfe4ea',INK,.7);                 // the point
       g.rr(c,-3.4,-2.9,2.9,5.8,1.3,hot?'#ff5a1f':'#ff5fa2',INK,.9);                      // the head
       g.ln(c,-2.7,-1.9,-2.7,1.2,'rgba(255,255,255,.55)',.7);c.restore();break;}
-    case 'rang':{c.save();c.translate(p.x,p.y);c.rotate(p.ang);drawRang(c,-2,0,1.35,p.hot?'#ff6a3d':'#c98a2b');c.restore();break;}
+    case 'sdart3':{const a=Math.atan2(p.vy,p.vx);c.save();c.translate(p.x,p.y);c.rotate(a);                                  // Seeker Storm: a bigger dart with a gold tip and a green trail
+      g.pg(c,[-7,-1.8,-20,0,-7,1.8],'rgba(47,191,113,.45)');g.ln(c,-6,0,5,0,'#5b4636',2.2);g.pg(c,[9,0,4,-2.7,4,2.7],'#ffd43b',INK,.7);g.pg(c,[-5.5,0,-9.5,-3.1,-7.4,0,-9.5,3.1],'#2fbf71',INK,.6);c.restore();break;}
+    case 'ultraball':{c.save();c.translate(p.x,p.y);c.rotate(p.age*7);ultraBall(c,18);c.restore();g.ci(c,p.x-6,p.y-7.4,3.4,'rgba(255,255,255,.28)');break;}   // the one from his hands (topdown.js)
+    case 'crush':{const u=(p.age*20|0)%2;g.ci(c,p.x,p.y,8.6,'#2b2f36',INK,1);g.ci(c,p.x,p.y,5,null,'#e5484d',1.8);g.ci(c,p.x-2.6,p.y-2.8,1.9,'rgba(255,255,255,.4)');g.ci(c,p.x+4.6,p.y-7,2,u?'#f59e0b':'#ffd43b',INK,.5);break;}   // Circle Crush: a fat bomb with a red ring
+    case 'impale':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.pg(c,[-6,-2.6,-20,0,-6,2.6],'rgba(190,233,255,.55)');                                                       // Icicle Impale: a long icicle like a spear
+      g.pg(c,[16,0,2,-4.6,-7,-3,-5,0,-7,3,2,4.6],'#a9e4ff','#1f6fb8',1.3);g.pg(c,[13,0,1.5,-1.9,-4,-1,-4,.4],'#ffffff');c.restore();break;}
+    case 'glord':{c.save();c.translate(p.x,p.y);c.rotate(p.ang);glaiveLord(c,0,0,8.4,p.hot);c.restore();break;}
+    case 'rang':case 'prang':{c.save();c.translate(p.x,p.y);c.rotate(p.ang);drawRang(c,-2,0,1.35,v==='prang'?'#57e86b':p.hot?'#ff6a3d':'#c98a2b');c.restore();break;}
     case 'glaive':{c.save();c.translate(p.x,p.y);c.rotate(p.ang);g.ci(c,0,0,6,p.hot?'#ff9a6a':'#d5dbe1','#8a94a3',1.5);for(let i=0;i<3;i++){const a=i*TAU/3;g.pg(c,[Math.cos(a)*6,Math.sin(a)*6,Math.cos(a+.5)*8,Math.sin(a+.5)*8,Math.cos(a+.6)*5,Math.sin(a+.6)*5],'#8a94a3');}g.ci(c,0,0,1.5,'#fff');c.restore();break;}
     case 'balloon':case 'wbomb':{const r=v==='wbomb'?6:4.8,col=v==='wbomb'?'#1d4ed8':'#3e7bfa';c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx)+Math.sin(p.age*18)*.15);   // water balloon, wobbling
-      g.ci(c,0,0,r,col,INK,1);g.pg(c,[-r+.4,-1.1,-r+.4,1.1,-r-1.8,0],col,INK,.6);g.ci(c,r*.25,-r*.42,r*.32,'rgba(255,255,255,.85)');if(v==='wbomb')g.ln(c,-r*.4,r*.5,r*.5,r*.5,'rgba(255,255,255,.5)',.9);c.restore();break;}
+      g.ci(c,0,0,r,col,INK,1);g.pg(c,[-r+.4,-1.1,-r+.4,1.1,-r-1.8,0],col,INK,.6);g.ci(c,r*.25,-r*.42,r*.32,'rgba(255,255,255,.85)');if(v==='wbomb'){g.ln(c,-r*.1,-r*.92,-r*.1,r*.92,INK,3.4);g.ln(c,-r*.1,-r*.9,-r*.1,r*.9,'#ffd43b',2.2);}c.restore();break;}
     case 'thorn':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.pg(c,[5.2,0,-2.6,-1.9,-1.4,0,-2.6,1.9],'#7cb342',INK,.7);g.ln(c,-1,-.5,3.6,-.15,'rgba(255,255,255,.6)',.6);c.restore();break;}
     case 'card':{c.save();c.translate(p.x,p.y);c.rotate(p.ang);g.rr(c,-2.9,-4,5.8,8,.9,'#ffffff',INK,.9);g.pg(c,[0,-2,1.5,0,0,2,-1.5,0],(p.tw&&p.tw.id%2)?'#1d2024':'#e5484d');g.ln(c,-1.8,-3,-1.8,1,'rgba(150,170,200,.7)',.6);c.restore();break;}   // a playing card, spinning: white + INK, red or black suit mark
     case 'shell':{const sp=Math.hypot(p.vx,p.vy)||1,ux=p.vx/sp,uy=p.vy/sp;   // beta 4: bigger razor shell with a sea-green swirl trail, so you can follow it hunting
@@ -3577,20 +3614,22 @@ function drawProj0(c,p){
       g.ci(c,0,0,5.6,'#ffd7bd',INK,1);g.arcS(c,0,0,3.6,0,Math.PI*1.5,'#d0714f',1.1);g.arcS(c,.8,0,1.7,Math.PI,Math.PI*2.4,'#d0714f',1);g.ci(c,-1.8,-2,1.1,'rgba(255,255,255,.85)');
       c.restore();break;}
     case 'icicle':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.pg(c,[7,0,-4.2,-2.3,-3,0,-4.2,2.3],'#c9f1ff',INK,.75);g.ln(c,-2.4,-.7,5,-.15,'#ffffff',.9);c.restore();break;}
-    case 'bomb':g.ci(c,p.x,p.y,5.5,'#2b2f36');g.ci(c,p.x-1.6,p.y-1.6,1.4,'rgba(255,255,255,.35)');g.ci(c,p.x+3,p.y-4.5,1.4,(p.age*20|0)%2?'#f59e0b':'#ffd43b');break;
+    case 'bomb':g.ci(c,p.x,p.y,5.5,'#2b2f36','#e9edf1',.8);g.ci(c,p.x-1.6,p.y-1.6,1.4,'rgba(255,255,255,.35)');g.ci(c,p.x+3,p.y-4.5,1.4,(p.age*20|0)%2?'#f59e0b':'#ffd43b');break;
+    case 'gmissile':case 'gmega':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));const s=v==='gmega'?2.2:1.45;c.scale(s,s);   // MOAB Eliminator: black and green, like the one he holds
+      const j=2.4+Math.random()*2.2;g.pg(c,[-7,-1.5,-8.5-j*1.6,0,-7,1.5],'#ffb35c');g.pg(c,[-7,-.8,-7.6-j*.8,0,-7,.8],'#fff3c4');
+      for(const q of[-1,1])g.pg(c,[-2.6,q*2.2,-9,q*5.4,-7,q*1.8],'#4fc93a',INK,.7);g.rr(c,-7,-2.5,11.4,5,1.6,'#23282e',INK,.8);g.rr(c,-5,-.6,7.4,1.2,.4,'#4fc93a');g.pg(c,[3.8,-2.5,9.6,0,3.8,2.5],'#4fc93a',INK,.8);g.pg(c,[7,-.95,8.8,0,7,.95],'#eaffd9');c.restore();break;}
     case 'missile':case 'mega':{const s=v==='mega'?1.9:1;c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));c.scale(s,s);g.rr(c,-6,-2.2,10,4.4,2,'#f4f4f4',INK,.8);g.pg(c,[4,-2.2,8,0,4,2.2],'#e5484d');g.pg(c,[-6,-2.2,-8.5,-4,-4,-2.2],'#e5484d');g.pg(c,[-6,2.2,-8.5,4,-4,2.2],'#e5484d');g.ci(c,-8.5,0,1.6+Math.random(),'#ffb35c');c.restore();break;}
     case 'frag':g.ci(c,p.x,p.y,2.2,'#2b2f36','rgba(255,255,255,.55)',.6);break;
     case 'minibomb':g.ci(c,p.x,p.y,3.3,'#2b2f36','rgba(255,255,255,.5)',.6);break;
     case 'cryo':g.ci(c,p.x,p.y,5.5,'#e8f7ff','#5bc0eb',1.4);g.ci(c,p.x,p.y,2,'#5bc0eb');break;
     case 'glue':{const C=GLUE_COLS[glueIdx(p.glue)];g.ci(c,p.x,p.y,5,C.f,C.d,1);g.ci(c,p.x-1.5,p.y-1.5,1.3,'rgba(255,255,255,.6)');break;}
     case 'shuriken':c.save();c.translate(p.x,p.y);c.rotate(p.ang);shurik(c,0,0,4.6,'#d5dbe1');c.restore();break;
-    case 'flash':g.ci(c,p.x,p.y,4.6,'#fff','#f5c518',1.5);break;
+    case 'flash':c.save();c.translate(p.x,p.y);c.rotate(p.age*14);g.rr(c,-1.3,-7,2.6,2.6,.5,'#8a94a3',INK,.8);g.ci(c,0,0,5,'#4b5563',INK,1);g.rr(c,-4.9,-1.3,9.8,2.6,.8,'#ffe45c',INK,.7);g.ci(c,-1.7,-2.8,.9,'rgba(255,255,255,.8)');c.restore();break;
     case 'holy':{const a=Math.atan2(p.vy,p.vx);c.save();c.translate(p.x,p.y);c.rotate(a);   // beta 12 (Parker): a real lightning bolt of holy light, not a round ball
       g.ln(c,-17,0,-9,0,'rgba(255,236,150,.55)',2.4);g.el(c,0,0,11,6.5,'rgba(255,236,150,.32)');
       const s=.95,B=[10,.6,-.8,-4.2,.9,-1.1,-10,-.6,.8,4.2,-.9,1.1].map(v=>v*s);g.pg(c,B,'#ffd43b',INK,.8);   // zigzag bolt pointing where it flies
       g.ln(c,-6.5*s,-.5*s,6.5*s,.25*s,'#ffffff',1);c.restore();break;}
-    case 'hex':{const a=Math.atan2(p.vy,p.vx);for(let i=1;i<=2;i++)g.ci(c,p.x-Math.cos(a)*i*4.2,p.y-Math.sin(a)*i*4.2,(2.2-i*.6),'rgba(134,239,172,'+(.6-i*.2).toFixed(2)+')');   // v5 Witch: a purple hex with a green wisp
-      g.ci(c,p.x,p.y,p.r*1.35,'rgba(168,85,247,.35)');g.ci(c,p.x,p.y,p.r*.8,'#7e22ce',INK,.8);g.ci(c,p.x-1,p.y-1,p.r*.25,'#f0abfc');break;}
+    case 'hex':{const a=Math.atan2(p.vy,p.vx);for(let i=2;i>=1;i--)g.ci(c,p.x-Math.cos(a)*i*7,p.y-Math.sin(a)*i*7,2.6-i*.7,'#ff8fd0','#7a0a4c',.6);hexSign(c,p.x,p.y,6,p.age*7,p.doom?2:1);break;}   // the Witch's sign
     case 'bolt':g.ci(c,p.x,p.y,p.r,'rgba(167,139,250,.35)');g.ci(c,p.x,p.y,p.r*.55,'#7c3aed');g.ci(c,p.x-1,p.y-1,p.r*.2,'#e9d5ff');break;
     case 'spike':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.ci(c,0,0,p.r*1.05,'rgba(167,139,250,.3)');g.pg(c,[11,0,0,-4.2,-7,0,0,4.2],'#7c3aed','#e9d5ff',1);g.pg(c,[6,0,0,-1.8,-3,0,0,1.8],'#e9d5ff');c.restore();break;}
     case 'meteor':{const a=Math.atan2(p.vy,p.vx),r=p.r;   // Inferno Ring's meteor: a burning rock with a long tail
@@ -3598,7 +3637,7 @@ function drawProj0(c,p){
       g.ci(c,p.x,p.y,r,'#7a4a34',INK,1.2);g.ci(c,p.x-r*.3,p.y-r*.25,r*.26,'#5c3524');g.ci(c,p.x+r*.32,p.y+r*.2,r*.2,'#5c3524');g.ci(c,p.x+r*.1,p.y-r*.45,r*.16,'#ff8a3d');break;}
     case 'lavab':{const a=Math.atan2(p.vy,p.vx),r=p.r*.8;for(let i=3;i>0;i--)g.ci(c,p.x-Math.cos(a)*i*7,p.y-Math.sin(a)*i*7,r*(1-i*.2),'rgba(255,120,40,.4)');g.ci(c,p.x,p.y,r,'#ff5a1f',INK,1);g.ci(c,p.x-r*.2,p.y-r*.2,r*.5,'#ffd43b');break;}
     case 'shrinkp':c.save();c.translate(p.x,p.y-(p.z||0));c.rotate(p.age*9);flask(c,0,0,4,'#ffd43b');c.restore();break;
-    case 'fireball':g.ci(c,p.x,p.y,8.5,'rgba(255,138,61,.35)');g.ci(c,p.x,p.y,5.2,'#ff8a3d');g.ci(c,p.x-1,p.y-1,2,'#ffd43b');break;
+    case 'fireball':{const a=Math.atan2(p.vy,p.vx);flame(c,p.x-Math.cos(a)*5,p.y-Math.sin(a)*5,a+Math.PI,7*(1+.06*Math.sin(p.age*60)),FIRE[0],.2*Math.sin(p.age*40));break;}
     case 'bullet':{const a=Math.atan2(p.vy,p.vx);c.save();c.translate(p.x,p.y);c.rotate(a);
       g.ln(c,-14,0,-3.6,0,'rgba(255,224,140,.7)',1.7);   // tracer
       g.rr(c,-3.7,-1.15,4.6,2.3,.5,'#d9a521',INK,.4);c.beginPath();c.moveTo(.8,-1.15);c.quadraticCurveTo(4,-1,4.7,0);c.quadraticCurveTo(4,1,.8,1.15);c.closePath();c.fillStyle='#c46f2e';c.fill();
@@ -3613,21 +3652,22 @@ function drawProj0(c,p){
         c.beginPath();c.arc(-3.8,0,3.4,Math.PI/2,Math.PI*1.5);c.closePath();c.fillStyle='#a8622c';c.fill();c.strokeStyle=INK;c.lineWidth=.7;c.stroke();
         g.ci(c,-5.1,-1.2,.8,'rgba(255,255,255,.6)');}                                               // domed head
       c.restore();break;}
-    case 'shell':{const a=Math.atan2(p.vy,p.vx);c.save();c.translate(p.x,p.y);c.rotate(a);g.ln(c,-15,0,-4,0,'rgba(255,205,130,.6)',2.3);
+    case 'tshell':{   // the Tank's shell ('shell' is the Druid's razor shell)
+      const a=Math.atan2(p.vy,p.vx);c.save();c.translate(p.x,p.y);c.rotate(a);g.ln(c,-15,0,-4,0,'rgba(255,205,130,.6)',2.3);
       g.rr(c,-4.6,-2.1,7.2,4.2,1,'#c8a03a',INK,.6);g.pg(c,[2.6,-2.1,6.8,0,2.6,2.1],'#6f7f3d',INK,.6);c.restore();break;}
     case 'potion':c.save();c.translate(p.x,p.y);c.rotate(p.ang);flask(c,0,0,2.8,'#14b8a6');c.restore();break;
-    case 'sdart':{const a=Math.atan2(p.vy,p.vx);g.ln(c,p.x-Math.cos(a)*6,p.y-Math.sin(a)*6,p.x,p.y,'#3e7bfa',1.8);break;}
+    case 'sdart':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));c.scale(.8,.8);g.ln(c,-6,0,3.4,0,INK,2.6);g.ln(c,-5.6,0,3.4,0,'#8a5a34',1.5);g.pg(c,[7,0,2.4,-2.3,2.4,2.3],'#dfe4ea',INK,.7);c.restore();break;}   // the dart in his hand
     case 'laser':case 'plasma':{const a=Math.atan2(p.vy,p.vx),col=v==='laser'?'#ff3b30':'#c084fc';g.ln(c,p.x-Math.cos(a)*10,p.y-Math.sin(a)*10,p.x,p.y,col,v==='laser'?2:2.8);g.ln(c,p.x-Math.cos(a)*8,p.y-Math.sin(a)*8,p.x,p.y,'rgba(255,255,255,.7)',.8);break;}
     case 'shard':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.pg(c,[4,0,-2,-2,-2,2],'#bfe9ff','#5bc0eb',.6);c.restore();break;}
     case 'subdart':case 'subdart2':case 'airdart':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));const tc=v==='subdart'?'#e5484d':'#c0392b';
       g.ln(c,-5,0,4,0,'#4b5866',1.8);g.pg(c,[6.5,0,3,-1.7,3,1.7],tc,INK,.5);
       if(v!=='subdart'){g.ln(c,4,-1.4,2.6,-2.6,tc,.7);g.ln(c,4,1.4,2.6,2.6,tc,.7);}
-      if(v==='airdart')g.rr(c,-2,-2,3.8,4,1,SUBY,INK,.5);
+      if(v==='airdart')g.rr(c,-2,-2,3.8,4,1,SUBS,INK,.5);
       g.pg(c,[-5,0,-7.5,-2.2,-6,0,-7.5,2.2],'#2f7fd8');c.restore();break;}
     case 'airsub':{c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));g.ln(c,-4,0,3,0,'#4b5866',1.6);g.pg(c,[5.4,0,2.6,-1.5,2.6,1.5],'#e5484d',INK,.5);
       g.pg(c,[-4,0,-6.2,-2,-5,0,-6.2,2],'#2f7fd8',INK,.35);c.restore();break;}
     case 'bmissile':{const a=Math.atan2(p.vy,p.vx);for(let i=1;i<=3;i++)g.ci(c,p.x-Math.cos(a)*i*5,p.y-Math.sin(a)*i*5,1.2+i*.7,'rgba(200,205,212,'+(.5-i*.13).toFixed(2)+')');
-      c.save();c.translate(p.x,p.y);c.rotate(a);g.rr(c,-5,-1.7,9,3.4,1.6,'#e9edf1',INK,.7);g.rr(c,-1.6,-1.7,1.4,3.4,0,SUBY);g.pg(c,[4,-1.7,7,0,4,1.7],'#e5484d');
+      c.save();c.translate(p.x,p.y);c.rotate(a);g.rr(c,-5,-1.7,9,3.4,1.6,'#e9edf1',INK,.7);g.rr(c,-1.6,-1.7,1.4,3.4,0,SUBS);g.pg(c,[4,-1.7,7,0,4,1.7],'#e5484d');
       g.pg(c,[-5,-1.7,-7,-3.2,-3.4,-1.7],'#7d8794');g.pg(c,[-5,1.7,-7,3.2,-3.4,1.7],'#7d8794');g.ci(c,-7,0,1.3+Math.random()*.8,'#ffb35c');c.restore();break;}
     case 'fsm':{const a=Math.atan2(p.vy,p.vx);for(let i=1;i<=5;i++)g.ci(c,p.x-Math.cos(a)*i*8,p.y-Math.sin(a)*i*8,2+i*1.4,'rgba(190,195,205,'+(.55-i*.1).toFixed(2)+')');
       c.save();c.translate(p.x,p.y);c.rotate(a);c.scale(2,2);g.rr(c,-6,-2.2,10.5,4.4,2,'#f4f4f4',INK,.6);g.rr(c,-2.6,-2.2,1.6,4.4,0,SUBN);g.pg(c,[4.5,-2.2,8.5,0,4.5,2.2],'#c0392b');
@@ -3642,12 +3682,11 @@ function drawProj0(c,p){
       g.el(c,p.x,p.y+2,3.6*big,1.4*big,'rgba(0,0,0,.2)');
       const T=L.T,vx=(L.tx-L.sx)/T,vy=(L.ty-L.sy)/T-Math.cos(k*Math.PI)*Math.PI*(L.h||34)/T,an=Math.atan2(vy,vx);
       c.save();c.translate(p.x,p.y-p.z);c.rotate(an);c.scale(big,big);
-      if(v==='brocket'){g.ci(c,-6.4,0,1.6+Math.random()*.8,'#ff9f43');g.rr(c,-5.4,-1.6,7.4,3.2,1,'#f2d16b',INK,.7);g.pg(c,[2,-2.2,6,0,2,2.2],'#e5484d',INK,.6);g.ln(c,-4.4,-.6,1.4,-.6,'rgba(255,255,255,.75)',.6);}
+      if(v==='brocket'){const q=1.1*(R.ps||1.4);c.scale(q,q);g.ci(c,-7.4,0,1.8+Math.random()*.9,'#ff9f43');g.ci(c,-7,0,1,'#fff3b0');rpgRocket(c,-5.4,0,.86,!!(p.ex&&p.ex.moab));}
       else{g.rr(c,-4.6,-2.6,8,5.2,1.6,'#556b2f',INK,.9);g.pg(c,[3.4,-2.6,7,-.8,7,.8,3.4,2.6],'#c8a03a',INK,.7);g.pg(c,[-4.6,-2.2,-7,-3.4,-7,3.4,-4.6,2.2],'#3d4b22',INK,.6);g.ln(c,-3.4,-1.1,3,-1.1,'rgba(255,255,255,.5)',.8);}
       c.restore();break;}
-    case 'cflame':case 'iflame':case 'sflame':case 'flame':{const k=Math.min(1,p.age/p.life),B=p.burn,r0=v==='iflame'?6:v==='cflame'?4.5:3.5,r1=v==='iflame'?13:v==='cflame'?9.5:6.5;   // fire: napalm deeper orange, thermite white-hot
-      const gg=B&&B.therm?Math.round(230-k*90):B&&B.nap?Math.round(130-k*90):Math.round(170-k*120),al=(v==='flame'?0.85-k*0.65:0.95-k*0.55).toFixed(2);
-      g.ci(c,p.x,p.y,r0+k*r1,'rgba(255,'+gg+','+(B&&B.therm?120:40)+','+al+')');if(v!=='flame')g.ci(c,p.x,p.y,(r0+k*r1)*.5,'rgba(255,'+(B&&B.therm?255:235)+','+(B&&B.therm?230:120)+','+(0.95-k*0.7).toFixed(2)+')');break;}
+    case 'sflame':case 'cflame':case 'iflame':break;   // the Flamethrower's stream is drawn whole, see drawSpray
+    case 'flame':{const k=Math.min(1,p.age/p.life),a=Math.atan2(p.vy,p.vx),h=hrand((p.fs0||(p.fs0=1+Math.abs(p.ang*1e4+p.x*37)|0)))-.5;c.globalAlpha=k>.85?(1-k)/.15:1;flame(c,p.x,p.y,a+h*.5,(3.4+6.4*Math.min(1,k*1.5))*(k>.7?1-(k-.7)*2.2:1),FIRE[0],h);c.globalAlpha=1;break;}
     default:g.ci(c,p.x,p.y,3,'#333');
   }
 }
@@ -3676,16 +3715,48 @@ function drawBolt(c,f,k){
 function iceCrack(c,e){const r=e.r+1.4,a0=(e.id*2.399)%TAU;c.lineCap='round';   // cracks around the rim only, so the number stays readable
   for(let i=0;i<4;i++){const a=a0+i*TAU/4+(i&1)*.3,P=(f,b)=>[e.x+Math.cos(a+b)*r*f,e.y+Math.sin(a+b)*r*f],A=P(.58,0),B=P(.8,.22),C=P(1,.05);
     g.ln(c,A[0],A[1],B[0],B[1],'#2f6fb0',1.05);g.ln(c,B[0],B[1],C[0],C[1],'#2f6fb0',1.05);}}
-function holyGround(c,x,y,r,fa,t,big){c.globalAlpha=fa*(big?.75:.6);g.ci(c,x,y,r,big?'rgba(255,248,215,.45)':'rgba(255,226,120,.38)',big?'#ffffff':'#ffd43b',2);   // Consecrated Ground / Sanctuary
-  c.save();c.translate(x,y);c.rotate(t*.5);for(let i=0;i<10;i++){const an=i*TAU/10;g.ln(c,Math.cos(an)*r*.35,Math.sin(an)*r*.35,Math.cos(an)*r*.86,Math.sin(an)*r*.86,big?'rgba(255,214,90,.9)':'rgba(224,168,0,.75)',big?2:1.5);}c.restore();
-  g.ci(c,x,y,r*.28,'rgba(255,255,235,.8)');if(big)g.ci(c,x,y,r+3,null,'rgba(255,214,90,.7)',1.2);c.globalAlpha=1;}
+/* Explosions (Parker's pick, Dec 23 2026: "Cloud"): a white puff on a yellow star, like BTD6's, that breaks up into wisps. It was one flat orange disc that hid the
+   circles under it. Every explosion goes through here, so a new one only needs blastFx(x,y,r) in src/engine.js. The points of the star end at r, the area it
+   really hits, and any size works. Other colors: add a line to BLASTP (without a star color it's a plain puff, for splats). Only circles and points with a thin outline, no images. */
+const BLASTP={fire:{star:'#ffd83d',puff:'#ffffff',shade:'#dfe4ea',rim:'#a9b2bc',bit:'#7a4a24'},
+  ice:{star:'#6cc9ff',puff:'#ffffff',shade:'#cfeafb',rim:'#7fb9de',bit:'#2f86c9'},acid:{puff:'#eaf9d5',shade:'#c4e59a',rim:'#86b957',bit:'#3f7a1a'},shrink:{puff:'#fff6c9',shade:'#ffdf5e',rim:'#d1a21a',bit:'#e5484d'},
+  glue0:{puff:'#ffe066',shade:'#f6d743',rim:'#b8860b'},glue1:{puff:'#c4ee86',shade:'#94d03e',rim:'#5b9a1f'},glue2:{puff:'#93e36f',shade:'#5fcd3b',rim:'#2c8a1b'},glue3:{puff:'#62cf7c',shade:'#2bb34a',rim:'#14612a'},
+  glue4:{puff:'#d4ff5c',shade:'#a4e01f',rim:'#3f7d0c'},glue5:{puff:'#ffb0d6',shade:'#ff7dbb',rim:'#b0487c'},glue6:{puff:'#ff6fb0',shade:'#f0197a',rim:'#8f0f4c'}};   // one for each of GLUE_COLS
+const BLN=9,BLX=new Float32Array(BLN),BLY=new Float32Array(BLN),BLR=new Float32Array(BLN);   // the puffs of the one being drawn
+function puffs(c,n,add,mul,ox,oy,fill){c.beginPath();for(let i=0;i<n;i++){const r=BLR[i];if(r<=.4)continue;const x=BLX[i]+r*ox,y=BLY[i]+r*oy,q=r*mul+add;c.moveTo(x+q,y);c.arc(x,y,q,0,TAU);}c.fillStyle=fill;c.fill();}
+function drawBlast(c,x,y,r,t,sd,P){
+  const eo=k=>1-(1-k)*(1-k)*(1-k),w=clamp(r*.022,.9,1.8),q=mulberry(sd),rot=q()*TAU,g=t<.06?.5+.5*eo(t/.06):1;   // g: it's full size after .06s
+  if(P.star&&t<.19){const f=(t<.11?1:1-(t-.11)/.08)*.5+.5,ri=r*.5*g*f;c.beginPath();   // the star, gone after .19s
+    for(let i=0;i<11;i++){const R1=r*(.78+.22*q())*g*f,a=rot+i*TAU/11,b=a+Math.PI/11;c.lineTo(x+Math.cos(a)*R1,y+Math.sin(a)*R1);c.lineTo(x+Math.cos(b)*ri,y+Math.sin(b)*ri);}
+    c.closePath();c.fillStyle=P.star;c.fill();c.strokeStyle=INK;c.lineWidth=w;c.lineJoin='round';c.stroke();}
+  const b=t<.12?0:Math.min(1,(t-.12)/.3),e=eo(b),q2=mulberry(sd+1),n=b<.3?BLN:BLN-1;   // b: from .12s the puff opens up, so the circles under it show again
+  for(let i=0;i<8;i++){const u=q2(),a=rot+.3+(i+(q2()-.5)*.5)*TAU/8,d=r*(.44-.13*u+.34*e)*g;BLX[i]=x+Math.cos(a)*d;BLY[i]=y+Math.sin(a)*d-b*r*.08;BLR[i]=r*(.2+.13*u)*g-r*.33*b*(.45+.55*b);}
+  BLX[8]=x;BLY[8]=y;BLR[8]=r*.42*g*(1-b*3);
+  if(b<.3){puffs(c,n,w,1,0,0,INK);puffs(c,n,0,1,0,0,P.shade);puffs(c,n,0,.86,-.1,-.16,P.puff);}
+  else{c.globalAlpha=Math.max(0,1-(b-.3)*1.1);puffs(c,n,w*.8,1,0,0,P.rim);puffs(c,n,0,1,0,0,P.puff);c.globalAlpha=1;}
+  const m=(t-.04)/.28;if(P.star&&m>0&&m<1){const z=clamp(r*.05,1.5,3.4)*(1-m*.6);c.beginPath();for(let i=0;i<5;i++){const a=rot+1+i*TAU/5+q2()*.7,d=r*(.15+.75*eo(m)),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d;c.moveTo(bx+z,by);c.arc(bx,by,z,0,TAU);}c.fillStyle=P.bit;c.fill();}   // a few bits flying out
+}
+// Busy rounds have 40 of them at once, so each moment of a blast is drawn once and kept as a picture: 3 looks (and their mirror images) x 21 moments x 3 sizes.
+// Bigger than the biggest size (a Howitzer on a big PC screen) is drawn straight on the map.
+const BLSZ=[48,80,145],BLFT=50;
+function blastPic(c,f){
+  const pal=BLASTP[f.pal]?f.pal:'fire',z=R.s*R.dpr,px=f.r*z;let k=0;while(k<BLSZ.length&&BLSZ[k]<px*.95)k++;const see=pal[0]==='g';if(see)k=Math.min(k,BLSZ.length-1);   // glue is see-through: The Circle Solver lands 8 splats a second, and the circles under them still have to show
+  if(k===BLSZ.length){drawBlast(c,f.x,f.y,f.r,f.t,f.sd,BLASTP[pal]);return;}
+  const i=Math.floor(f.t*BLFT),v=Math.abs(f.sd)%6,key=pal+k+'_'+v%3+'_'+i,S=BLSZ[k];let s=R.blc.get(key);
+  if(!s){s=document.createElement('canvas');s.h=Math.ceil(S*1.04)+3;s.width=s.height=s.h*2;const x=s.getContext('2d');x.translate(s.h,s.h);x.scale(z,z);drawBlast(x,0,0,S/z,i/BLFT,1977+(v%3)*7919,BLASTP[pal]);R.blc.set(key,s);}
+  const d=s.h/S*f.r;if(see)c.globalAlpha=pal==='glue4'?.42:.65;if(v<3)c.drawImage(s,f.x-d,f.y-d,d*2,d*2);else{c.save();c.translate(f.x,f.y);c.scale(-1,1);c.drawImage(s,-d,-d,d*2,d*2);c.restore();}
+  c.globalAlpha=1;
+}
 function drawFx(c,f){
   const k=f.t/f.life;
   switch(f.k){
     case 'poof':{const R0=f.r,rr=mulberry(f.seed||1);for(let i=0;i<14;i++){const a=rr()*TAU,d=R0*(.2+rr()*.8)*(.5+.5*k),s0=(7+rr()*9)*(1-k*.5);c.globalAlpha=(1-k)*.85;g.ci(c,f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8-k*10,s0,'#d8cbb3');}c.globalAlpha=1;break;}   // paid removal: a dust cloud
     case 'wallhit':c.globalAlpha=1-k;g.ci(c,f.x,f.y,2+k*5,null,'rgba(255,255,255,.9)',1.4);c.globalAlpha=1;break;   // a shot stopping on cover
+    case 'blast':blastPic(c,f);break;
     case 'boom':g.ci(c,f.x,f.y,f.r*(.35+.65*k),f.col);c.globalAlpha=1;g.ci(c,f.x,f.y,f.r*(.35+.65*k),null,'rgba(255,255,255,'+(.8*(1-k)).toFixed(2)+')',2);break;
-    case 'ring':{if(f.vis==='sonar'){for(const q of[k,k-.3])if(q>0&&q<1){c.globalAlpha=(1-q)*.85;g.ci(c,f.x,f.y,f.r*q,null,'#5ad1ff',1.6);}c.globalAlpha=1;break;}
+    case 'toss':drawToss(c,f,k);break;
+    case 'drops':if(k>0)drawDrops(c,f,k);break;
+    case 'ring':{if(f.vis==='fire')break;if(f.vis==='sonar'){for(const q of[k,k-.3])if(q>0&&q<1){c.globalAlpha=(1-q)*.85;g.ci(c,f.x,f.y,f.r*q,null,'#5ad1ff',1.6);}c.globalAlpha=1;break;}
       if(f.vis==='rad'){c.globalAlpha=1-k;g.ci(c,f.x,f.y,f.r*(.3+.7*k),'rgba(125,255,138,.13)','#7dff8a',2);c.globalAlpha=1;break;}
       if(f.vis==='shock'){c.globalAlpha=1-k;g.ci(c,f.x,f.y,f.r*(.25+.75*k),null,'#fff1c7',6*(1-k)+1);c.globalAlpha=1;break;}
       const cols={ice:'#7fcfff',fire:'#ff7a1a',up:'#2fbf71',gold:'#f5c518',nova:'#ffe066'},col=cols[f.vis]||'#fff';c.globalAlpha=1-k;
@@ -3693,20 +3764,18 @@ function drawFx(c,f){
     case 'beam':{if(f.vis==='holy'){const fa=k<.15?1:Math.max(0,(1-k)/.85),w=f.w*(k<.15?1.15:1-(k-.15)*.45);c.globalAlpha=fa;   // Holy Beam (beta 12: stays on screen ~0.35s so you can see it)
         g.ln(c,f.x1,f.y1,f.x2,f.y2,'rgba(255,236,150,.45)',w*2);g.ln(c,f.x1,f.y1,f.x2,f.y2,'#e8a800',w*.95);g.ln(c,f.x1,f.y1,f.x2,f.y2,'#ffd43b',w*.75);g.ln(c,f.x1,f.y1,f.x2,f.y2,'#ffffff',w*.3);
         g.ci(c,f.x1,f.y1,w*.75,'rgba(255,248,215,.9)');for(let i=1;i<=4;i++){const q=(i/5+f.t*2.2)%1;g.ci(c,lerp(f.x1,f.x2,q),lerp(f.y1,f.y2,q),w*.22,'#ffffff');}c.globalAlpha=1;break;}
-      c.globalAlpha=1-k;const col=f.vis==='nova'?'#ffe066':'#ffd43b';g.ln(c,f.x1,f.y1,f.x2,f.y2,col,f.w*(1-k*.5));g.ln(c,f.x1,f.y1,f.x2,f.y2,'#fffbe6',f.w*.35);c.globalAlpha=1;break;}
+      break;}
     case 'zap':{c.globalAlpha=1-k;c.beginPath();c.moveTo(f.pts[0],f.pts[1]);for(let i=2;i<f.pts.length;i+=2)c.lineTo(f.pts[i],f.pts[i+1]);c.strokeStyle=f.col;c.lineWidth=2.2;c.stroke();c.strokeStyle='#fff';c.lineWidth=.8;c.stroke();c.globalAlpha=1;break;}
     case 'splash':{c.globalAlpha=1-k;const r=f.r*(.3+.7*k);g.ci(c,f.x,f.y,r,'rgba(90,180,255,.22)','#5ab4ff',2.4*(1-k)+.8);   // a water splash
       for(let i=0;i<8;i++){const a=i*TAU/8+.3,d=f.r*k*.95;g.ci(c,f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-Math.sin(k*Math.PI)*6,1.9*(1-k)+.8,'#bfe6ff','#2b8be6',.6);}c.globalAlpha=1;break;}
-    case 'stream':{c.globalAlpha=k<.7?1:(1-k)/.3;const w=f.w;g.ln(c,f.x1,f.y1,f.x2,f.y2,'#2b8be6',3.4+w*.34);g.ln(c,f.x1,f.y1,f.x2,f.y2,'#5ec8ff',2.2+w*.28);g.ln(c,f.x1,f.y1,f.x2,f.y2,'#ffffff',.9+w*.08);   // soaker stream: blue edge, cyan body, white core
-      for(let i=0;i<3;i++){const a=f.t*30+i*2.1;g.ci(c,f.x2+Math.cos(a)*4,f.y2+Math.sin(a)*4,1.5,'#bfe6ff','#2b8be6',.5);}c.globalAlpha=1;break;}
-    case 'rain':{const fa=Math.min(1,k/.12)*Math.min(1,(1-k)/.25);c.globalAlpha=fa*.5;g.ci(c,f.x,f.y,f.r,'rgba(70,110,160,.16)');c.globalAlpha=fa;   // Druid of the Ocean: rain over the whole range
-      for(let i=0;i<26;i++){const ax=Math.sin(i*12.9898)*.5+.5,ay=Math.sin(i*78.233)*.5+.5,rx=(ax*2-1)*f.r*.9,ry=((ay+f.t*1.8)%1*2-1)*f.r*.9;if(rx*rx+ry*ry>f.r*f.r*.81)continue;g.ln(c,f.x+rx,f.y+ry-6,f.x+rx-1.5,f.y+ry,'#8fd0ff',1.3);}c.globalAlpha=1;break;}
-    case 'snow':{const fa=Math.min(1,k/.15)*Math.min(1,(1-k)/.3);c.globalAlpha=fa*.35;g.ci(c,f.x,f.y,f.r,'rgba(225,242,255,.35)');c.globalAlpha=fa;   // Druid of the Arctic: snow across the range
-      for(let i=0;i<22;i++){const ax=Math.sin(i*12.9898+1)*.5+.5,ay=Math.sin(i*78.233+2)*.5+.5,rx=((ax+Math.sin(f.t*2+i)*.04)*2-1)*f.r*.9,ry=((ay+f.t*.7)%1*2-1)*f.r*.9;if(rx*rx+ry*ry>f.r*f.r*.81)continue;g.ci(c,f.x+rx,f.y+ry,1.7,'#ffffff','#9fc9e6',.5);}c.globalAlpha=1;break;}
+    case 'stream':break;   // under the circles, see drawUnder
+    case 'rain':drawRain(c,f,k,G.time);break;
+    case 'snow':drawSnow(c,f,k,G.time);break;
     case 'bigballoon':{const x=lerp(f.x1,f.x2,k),y=lerp(f.y1,f.y2,k),z=Math.sin(k*Math.PI)*70;g.el(c,x,y+4,9*(.6+.4*k),3.2*(.6+.4*k),'rgba(0,0,0,.16)');   // Tsunami Balloon on its way
       g.ci(c,x,y-z,12,'#2b6fe8',INK,1.4);g.pg(c,[x-1.6,y-z+11.6,x+1.6,y-z+11.6,x,y-z+15],'#2b6fe8',INK,.8);g.ci(c,x-4,y-z-4.6,3.6,'rgba(255,255,255,.8)');break;}
     case 'bolt':drawBolt(c,f,k);break;
-    case 'clink':star(c,f.x,f.y,4*(1-k)+1,1.2,4,k*2,'#ffffff');break;
+    case 'gluepop':{c.globalAlpha=1-k;const C=GLUE_COLS[5];g.ci(c,f.x,f.y,f.r*(.35+.65*k),null,C.f,3*(1-k)+.8);for(let i=0;i<8;i++){const a=i*TAU/8+f.x,d=f.r*(.25+.7*k);g.ci(c,f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,2.6*(1-k)+.7,C.f,C.d,.5);}break;}   // Relentless Glue: a popped circle splashes stunning glue
+    case 'clink':{const z=R.ps||1.4,s=5.4*(1-k*.6)*z;for(let i=0;i<4;i++){const a=i*TAU/4+.5+f.x,d=(4.5+7*k)*z;g.ln(c,f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,f.x+Math.cos(a)*(d+3*z),f.y+Math.sin(a)*(d+3*z),'#f59e0b',1.3*z);}star(c,f.x,f.y,s,s*.32,4,k*1.2,'#ffffff',INK,.7*z);break;}   // a sharp shot bouncing off lead
     case 'psparkle':{c.globalAlpha=1-k;for(let i=0;i<3;i++){const a2=i*2.09+f.x*.1,d=7+7*k;star(c,f.x+Math.cos(a2)*d,f.y+Math.sin(a2)*d-2*k,3.2*(1-k)+1,1,4,k*2,i?'#e9d5ff':'#ffffff','#6d28d9',.7);}c.globalAlpha=1;break;}   // v5 beta 13: magic or fire bounced off a purple
     case 'camflash':{const fa=Math.max(0,1-k*1.3);c.globalAlpha=fa*.55;c.beginPath();if(f.all)c.arc(f.x,f.y,f.r,0,TAU);else{c.moveTo(f.x,f.y);c.arc(f.x,f.y,f.r,f.an-f.cone,f.an+f.cone);c.closePath();}   // the camera flash: a bright cone (or a full circle with Floodlights)
       c.fillStyle='rgba(255,250,210,1)';c.fill();c.globalAlpha=fa;c.strokeStyle='#fff3b0';c.lineWidth=1.5;c.stroke();
@@ -3723,10 +3792,9 @@ function drawFx(c,f){
     case 'hit':{const z=R.ps||1;c.globalAlpha=1-k;g.ci(c,f.x,f.y,(1.6+3.4*k)*z,'rgba(255,255,255,.95)');   // a hit that didn't pop
       for(let i=0;i<4;i++){const a=i*TAU/4+.4;g.ln(c,f.x+Math.cos(a)*2.6*z,f.y+Math.sin(a)*2.6*z,f.x+Math.cos(a)*(4.5+5*k)*z,f.y+Math.sin(a)*(4.5+5*k)*z,'#fff1a8',1.3*z);}c.globalAlpha=1;break;}
     case 'glint':{c.globalAlpha=1-k;star(c,f.x,f.y,5*(1-k)+2,1.4,4,k*1.5,f.col);c.globalAlpha=1;break;}   // the staff or wand tip as it fires
-    case 'doom':{const r=f.r*(.35+.65*k);c.globalAlpha=1-k;g.ci(c,f.x,f.y,r,'rgba(88,28,135,.35)','#c084fc',2.4*(1-k)+.6);   // Doom Hex burst: dark magic
-      for(let i=0;i<6;i++){const a=i*TAU/6+k;g.ci(c,f.x+Math.cos(a)*r*.8,f.y+Math.sin(a)*r*.8,1.8*(1-k)+.5,'#e879f9');}c.globalAlpha=1;break;}
-    case 'pillar':{const fa=k<.15?k/.15:1-(k-.15)/.85,w=f.r*(.8-.4*k);c.globalAlpha=fa*.8;   // Judgment: a pillar of light from the sky
-      g.rr(c,f.x-w/2,f.y-170,w,170,w/2,'rgba(255,240,170,.7)');g.rr(c,f.x-w*.22,f.y-170,w*.44,170,w*.2,'#fffbe6');c.globalAlpha=fa;g.el(c,f.x,f.y,f.r*(.6+.5*k),f.r*.35*(.6+.5*k),null,'#ffd43b',2.4);c.globalAlpha=1;break;}
+    case 'doom':{const r=f.r*(.35+.65*k);c.globalAlpha=1-k;g.ci(c,f.x,f.y,r,'rgba(255,47,168,.28)','#ff2fa8',2.8*(1-k)+.8);   // Doom Hex burst: dark magic
+      for(let i=0;i<6;i++){const a=i*TAU/6+k;g.ci(c,f.x+Math.cos(a)*r*.8,f.y+Math.sin(a)*r*.8,2*(1-k)+.6,'#ffffff','#ff2fa8',1);}c.globalAlpha=1;break;}
+    case 'pillar':drawJudge(c,f,k);break;
     case 'spark':{c.globalAlpha=1-k;for(let i=0;i<4;i++){const a=i*TAU/4+k*2;g.ci(c,f.x+Math.cos(a)*8*k,f.y+Math.sin(a)*8*k-6*k,1.8,f.col);}c.globalAlpha=1;break;}
   }
   c.globalAlpha=1;
@@ -3735,25 +3803,34 @@ function drawChipSuck(c,tw,t){   // suction lines from the nozzle to every circl
   const an=tw.aim==null?0:tw.aim,M=chipMouth(tw,an);
   for(const o of tw.chip.q){const e=o.e;if(!e.alive||e.inC!==tw||e.sk>=1)continue;
     c.globalAlpha=.75*(1-e.sk*.6);for(let i=-1;i<=1;i++){const ph=(t*6+i)%1,mx=(M[0]+e.x)/2+i*4,my=(M[1]+e.y)/2-i*4;
-      c.beginPath();c.moveTo(M[0],M[1]);c.quadraticCurveTo(mx+Math.sin(t*18+i)*3,my,e.x,e.y);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.4;c.setLineDash([3,4]);c.lineDashOffset=ph*14;c.stroke();}
+      c.beginPath();c.moveTo(M[0],M[1]);c.quadraticCurveTo(mx+Math.sin(t*18+i)*3,my,e.x,e.y);c.setLineDash([4,4]);c.lineDashOffset=ph*14;c.strokeStyle='#7d91a6';c.lineWidth=2.6;c.stroke();c.strokeStyle='#ffffff';c.lineWidth=1.6;c.stroke();}
     c.setLineDash([]);c.globalAlpha=1;
     const k=1-.65*e.sk;c.save();c.translate(e.x,e.y);c.scale(k,k);c.translate(-e.x,-e.y);drawEnemy(c,e);c.restore();}
 }
 // Flames on a burning circle. Napalm adds a sticky dark-orange coat, thermite burns white-hot.
-function fireLick(c,x,y,s,e,o){const B=e.burn,k=.8+.25*Math.sin(G.time*19+e.id+o*2),h=s*1.5*k;
-  if(B.nap&&!B.therm)g.el(c,x,y+s*.35,s*.75,s*.35,'rgba(150,60,10,.55)');
-  g.pg(c,[x-s*.55,y,x-s*.2,y-h*.55,x,y-h,x+s*.25,y-h*.5,x+s*.55,y],B.therm?'#fff3b0':'#ff8a1a',INK,.6);
-  g.pg(c,[x-s*.25,y,x,y-h*.55,x+s*.25,y],B.therm?'#ffffff':'#ffd43b');}
+function fireLick(c,x,y,s,e,o){const B=e.burn,P=FIRE[B.therm?2:B.nap?1:0],q=G.time*9+e.id*1.7+o*2;for(let i=-1;i<=1;i++)if(i)flame(c,x+i*s*.52,y+s*.12,-Math.PI/2+i*.22,s*(.34+.06*Math.sin(q+i*2)),P,.2*Math.sin(q*1.3+i));flame(c,x,y-s*.12,-Math.PI/2,s*(.42+.06*Math.sin(q*1.2)),P,.25*Math.sin(q));}
+// Brittle (Embrittlement): a cracked icy rim that stays after it thaws. While it shows, every tower hits it harder. Super Brittle's is white and thicker.
+function brittleRim(c,rx,ry,e,ci){const sup=e.brA>1,x0=ci?rx:0,y0=ci?ry:0,a=ci?e.r+1.8:rx,b=ci?e.r+1.8:ry,n=ci?6:12,w=sup?2.6:1.8;
+  for(let i=0;i<n;i++){const t0=i*TAU/n+e.id,t1=t0+TAU/n*.68;c.beginPath();c.ellipse(x0,y0,a,b,0,t0,t1);c.lineWidth=w;c.strokeStyle=sup?'#ffffff':'#8fdcff';c.stroke();}
+  c.beginPath();const q=e.id*1.3;for(let i=0;i<(sup?4:3);i++){const t=q+i*TAU/(sup?4:3);c.moveTo(x0+Math.cos(t)*a,y0+Math.sin(t)*b);c.lineTo(x0+Math.cos(t+.3)*a*.72,y0+Math.sin(t+.3)*b*.72);c.lineTo(x0+Math.cos(t+.05)*a*.5,y0+Math.sin(t+.05)*b*.5);}
+  c.lineWidth=ci?1.1:1.6;c.strokeStyle='rgba(255,255,255,.95)';c.stroke();}
+// Icicles: a frozen circle grew spikes, so it pops whatever touches it.
+function iciArt(c,e){for(let i=0;i<6;i++){const a=i*TAU/6+e.id,r=e.r+.6;g.pg(c,[e.x+Math.cos(a-.24)*r,e.y+Math.sin(a-.24)*r,e.x+Math.cos(a)*(r+6.5),e.y+Math.sin(a)*(r+6.5),e.x+Math.cos(a+.24)*r,e.y+Math.sin(a+.24)*r],'#d9f6ff','#1f6fb8',.8);}}
+// Glaive Lord's cuts: three slashes that leak while the blimp bleeds.
+function bleedArt(c,rx,ry,e){for(let i=-1;i<=1;i++){const x=i*rx*.42;g.ln(c,x-rx*.09,-ry*.5,x+rx*.09,ry*.36,'#7a1220',2.6);g.ln(c,x-rx*.09,-ry*.5,x+rx*.09,ry*.36,'#ff6b6b',1);
+  const k=(G.time*1.3+i*.37+e.id*.21+1)%1;g.ci(c,x+rx*.1,ry*.4+k*ry*.7,1.9*(1-k*.5),'#e5484d');}}
 function drawEnemy(c,e){
   const sp=spriteOf(e);
   if(e.blimp){
     c.save();c.translate(e.x,e.y);c.rotate(e.ang);c.drawImage(sp,-sp.hw,-sp.hh,sp.hw*2,sp.hh*2);
     if(e.hitF>0){c.globalAlpha=.5;g.el(c,0,0,E[e.t].blimp[0],E[e.t].blimp[1],'#fff');c.globalAlpha=1;}
     if(e.glue)blimpGlue(c,E[e.t].blimp[0],E[e.t].blimp[1],glueIdx(e.glue));
-    if(e.fz>0)g.el(c,0,0,E[e.t].blimp[0]+1,E[e.t].blimp[1]+1,'rgba(190,230,255,.45)','#fff',1.4);
+    if(e.fz>0||e.icT>0)snowRim(c,E[e.t].blimp[0],E[e.t].blimp[1]);
+    if(e.brU>G.time)brittleRim(c,E[e.t].blimp[0]+2,E[e.t].blimp[1]+2,e);
+    if(e.shr)bleedArt(c,E[e.t].blimp[0],E[e.t].blimp[1],e);
     if(e.expo>0){c.setLineDash([4,3]);g.el(c,0,0,E[e.t].blimp[0]+4,E[e.t].blimp[1]+4,null,e.expA>1?'#ff9f1c':'#ffd60a',2);c.setLineDash([]);}
     if(e.wet>0){g.el(c,0,0,E[e.t].blimp[0]+1.5,E[e.t].blimp[1]+1.5,null,'#3a9cff',2.2);for(let i=0;i<3;i++){const k=(G.time*1.4+i/3+e.id*.13)%1;g.ci(c,(i-1)*E[e.t].blimp[0]*.5,E[e.t].blimp[1]*.85+k*7,1.8*(1-k*.4),'#5ab4ff');}}   // soaked
-    if(e.curse>0){c.setLineDash([4,3]);c.lineDashOffset=G.time*10;g.el(c,0,0,E[e.t].blimp[0]+3,E[e.t].blimp[1]+3,null,e.doom>0?'#e879f9':'#a855f7',2);c.setLineDash([]);}   // cursed
+    if(e.curse>0){c.setLineDash([4,3]);c.lineDashOffset=G.time*10;g.el(c,0,0,E[e.t].blimp[0]+3,E[e.t].blimp[1]+3,null,'#ff2fa8',2.4);c.setLineDash([]);}   // cursed
     if(G.time-e.wlt<.25){c.globalAlpha=.25;g.el(c,0,0,E[e.t].blimp[0],E[e.t].blimp[1],'#3b1d4f');c.globalAlpha=1;}   // withering (Blight)
     c.restore();
     const ry=E[e.t].blimp[1],rx=E[e.t].blimp[0],fs=Math.max(11,ry*.85);
@@ -3761,21 +3838,23 @@ function drawEnemy(c,e){
     const n=String(E[e.t].rank);c.strokeText(n,e.x,e.y+1);c.fillStyle='#fff';c.fillText(n,e.x,e.y+1);
     const w=rx*1.5,q=R.tk,hy=e.y-ry-5-4*q,fr=clamp(e.hp/e.mhp,0,1);
     g.rr(c,e.x-w/2-q,hy-q,w+2*q,6*q,3*q,'rgba(20,22,26,.75)');g.rr(c,e.x-w/2,hy,w*fr,4*q,2*q,fr>.5?'#2fbf71':fr>.25?'#f5c518':'#e5484d');
-    if(e.stun>0)for(let i=0;i<3;i++){const a=G.time*6+i*2.1;g.ci(c,e.x+Math.cos(a)*rx*.5,e.y-ry-2+Math.sin(a)*3,1.8,'#f5c518');}
+    if(e.stun>0)stunStars(c,e.x,e.y-Math.hypot(rx*Math.sin(e.ang),ry*Math.cos(e.ang))-2,rx*.6,G.time,e.id,4);if(e.weak>0&&!(e.curse>0))blimpAcid(c,e,rx,ry);if(e.curse>0)hexSign(c,e.x-rx*.8,e.y-ry-6*q,6*q,0,e.doom>0?2:1);
     if(e.burn)for(let i=-1;i<=1;i++)fireLick(c,e.x+i*rx*.55,e.y-ry*.35,8,e,i);   // on fire
     return;
   }
   c.drawImage(sp,e.x-sp.hw,e.y-sp.hh,sp.hw*2,sp.hh*2);
   if(e.glue){const gs=glueSprite(e.t,glueIdx(e.glue));c.drawImage(gs,e.x-gs.hw,e.y-gs.hh,gs.hw*2,gs.hh*2);}
-  if(e.fz>0){g.ci(c,e.x,e.y,e.r+1.6,'rgba(190,230,255,.55)','#ffffff',1.2);if(e.brit)iceCrack(c,e);}   // frozen solid: cracked ice = brittle, sharp things shatter it
+  if(e.fz>0){snowCap(c,e.x,e.y,e.r);if(e.brit)iceCrack(c,e);}   // frozen solid: cracked ice = brittle, sharp things shatter it
+  if(e.brU>G.time&&!(e.fz>0))brittleRim(c,e.x,e.y,e,1);if(e.ici&&e.fz>0)iciArt(c,e);
   if(e.wet>0){g.ci(c,e.x,e.y,e.r+1.4,null,'#3a9cff',1.9);g.arcS(c,e.x,e.y,e.r*.62,Math.PI*1.1,Math.PI*1.55,'rgba(255,255,255,.85)',1.4);   // soaked: blue rim, a wet shine and a drip
    const k=(G.time*1.5+e.id*.37)%1;g.ci(c,e.x+e.r*.35,e.y+e.r+.6+k*5,1.5*(1-k*.4),'#5ab4ff');}
-  if(e.stun>0||e.pin>0){const a=G.time*7;g.ci(c,e.x+Math.cos(a)*e.r*.7,e.y-e.r-2,1.6,e.pin>0?'#8a94a3':'#f5c518');}
-  if(e.curse>0){c.setLineDash([2.5,2]);c.lineDashOffset=G.time*10;g.ci(c,e.x,e.y,e.r+2.4,null,e.doom>0?'#e879f9':'#a855f7',1.6);c.setLineDash([]);g.ci(c,e.x,e.y-e.r-2.6,1.4,e.doom>0?'#e879f9':'#7e22ce',INK,.4);}   // cursed (Weakness / Doom Hex): a purple rune ring and a mark on top
+  if(e.pin>0)pinNail(c,e);if(e.weak>0&&!(e.curse>0))acidMark(c,e.x,e.y,e.r,G.time,e.id);
+  if(e.curse>0){g.ci(c,e.x,e.y,e.r+1.5,null,'#7a0a4c',2.8);g.ci(c,e.x,e.y,e.r+1.5,null,'#ff5fc0',1.6);hexSign(c,e.x,e.y-e.r-1.5,e.r*.42,0,e.doom>0?2:1);}   // cursed: a pink rim and her sign, a triangle (Weakness) or an X (Doom)
   if(G.time-e.wlt<.25){c.globalAlpha=.3;g.ci(c,e.x,e.y,e.r,'#3b1d4f');c.globalAlpha=.9;const a0=(e.id*1.7)%TAU;for(let i=0;i<3;i++){const a=a0+i*TAU/3;g.ln(c,e.x+Math.cos(a)*e.r*.45,e.y+Math.sin(a)*e.r*.45,e.x+Math.cos(a+.25)*e.r,e.y+Math.sin(a+.25)*e.r,'#2e1065',1);}c.globalAlpha=1;}   // withering: darkened, with cracks
-  if(e.burn)fireLick(c,e.x,e.y-e.r*.35,e.r*.95,e,0);   // on fire (Flamethrower): flames lick up off the circle
+  if(e.burn)fireLick(c,e.x,e.y-e.r*.82,e.r*.95,e,0);   // on fire (Flamethrower): flames lick up off the circle
   if(e.expo>0){c.setLineDash([2.5,2.5]);c.lineDashOffset=-G.time*12;g.ci(c,e.x,e.y,e.r+3.2,null,e.expA>1?'#ff9f1c':'#ffd60a',1.5);c.setLineDash([]);}   // exposed (Studio Lights / Floodlights): a spotlight ring
-  if(e.hitF>0&&e.mhp>1)g.ci(c,e.x,e.y,e.r,'rgba(255,255,255,.55)');
+  if(e.hitF>0&&e.mhp>1)g.ci(c,e.x,e.y,e.r,'rgba(255,255,255,.5)');
+  if(e.stun>0)stunStars(c,e.x,e.y-e.r*.95,e.r,G.time,e.id,3);
 }
 /* ---------- v5: bees, doves and card tornados ---------- */
 function drawBee(c,b,t){const k=R.ps||1.4,h=b.h,s=(h?1.25:1)*k;c.save();c.translate(b.x,b.y);c.rotate(b.st===1?Math.sin(t*20+b.x)*.4:b.ang);c.scale(s,s);
@@ -3801,7 +3880,7 @@ R.draw=function(){
   for(const tp of G.traps){g.ci(c,tp.x,tp.y,11*tp.a,'#4b5563',INK,1);for(let i=0;i<8;i++){const a=i*TAU/8;g.ln(c,tp.x+Math.cos(a)*8,tp.y+Math.sin(a)*8,tp.x+Math.cos(a)*12.5,tp.y+Math.sin(a)*12.5,INK,1.4);}
     g.arcS(c,tp.x,tp.y,5,-Math.PI/2,-Math.PI/2+TAU*tp.fill/tp.cap,'#f5c518',2.5);}
   const sel=UI.sel,ob=UI.obj;
-  if(sel&&G.towers.indexOf(sel)>=0){const r=sel.st.aura?sel.st.range:sel.st.range*sel.bf.range;if(r>0){rangeRing(c,sel.x,sel.y,r,true);if(towerLos(sel,sel.st))losShade(c,sel.x,sel.y,r);}if(sel.st.arctic)g.ci(c,sel.x,sel.y,r*sel.st.arctic.r,null,'rgba(127,207,255,.6)',1);}
+  if(sel&&G.towers.indexOf(sel)>=0){const r=sel.st.aura?sel.st.range:sel.st.range*sel.bf.range;if(r>0){rangeRing(c,sel.x,sel.y,r,true);if(towerLos(sel,sel.st))losShade(c,sel.x,sel.y,r);}}
   const hv=UI.hov;   // PC: the tower under the mouse shows its range too, a little fainter
   if(hv&&hv!==sel&&!UI.placing&&G.towers.indexOf(hv)>=0){const r=hv.st.aura?hv.st.range:hv.st.range*hv.bf.range;if(r>0){c.globalAlpha=.6;rangeRing(c,hv.x,hv.y,r,true);c.globalAlpha=1;}}
   for(const tw of G.towers){   // v5: the Cleric's blessed patch and the Witch's wither aura, under the circles
@@ -3810,12 +3889,7 @@ R.draw=function(){
     if(tw.wth&&tw.type==='witch'&&(tw===sel||tw===hv)){   // beta 12 (Parker): the aura ring only shows when you tap or hover her
       const B=tw.lv[1]>=4,r=tw.st.range*tw.bf.range;c.globalAlpha=.16+.04*Math.sin(t*2);g.ci(c,tw.x,tw.y,r,B?'rgba(61,99,46,.5)':'rgba(88,28,135,.45)');c.globalAlpha=.5;
       c.setLineDash([5,7]);c.lineDashOffset=-t*10;g.ci(c,tw.x,tw.y,r-2,null,B?'#86efac':'#c084fc',1.4);c.setLineDash([]);c.globalAlpha=1;}}
-  for(const z of G.arcZ){if(z.tw&&z.tw!==sel&&z.tw!==hv)continue;c.globalAlpha=.10+.04*Math.sin(t*2);g.ci(c,z.x,z.y,z.r,'#cfeeff');c.globalAlpha=1;}
-  for(const f of G.floods){if(G.time<f.start)continue;const L=f.until-f.start,age=G.time-f.start,fa=Math.min(1,age/.2)*Math.min(1,(f.until-G.time)/.45),TW=trackW(G.M);   // Tsunami: a flooded stretch of track
-    c.beginPath();for(let d=f.d0;d<=f.d1+.1;d+=6){posAt(Math.min(d,f.d1),SCR,f.p);if(d===f.d0)c.moveTo(SCR.x,SCR.y);else c.lineTo(SCR.x,SCR.y);}
-    c.lineCap='round';c.lineJoin='round';c.globalAlpha=fa*.75;c.strokeStyle='#2b8be6';c.lineWidth=TW.p+TW.e+4;c.stroke();c.strokeStyle='#5ec8ff';c.lineWidth=TW.p;c.stroke();
-    c.setLineDash([7,11]);c.lineDashOffset=-t*45;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2.2;c.stroke();c.setLineDash([]);c.globalAlpha=1;}
-
+  drawUnder(c,t);   // floods, rings of fire, beams and streams: see src/effects.js
   const A=G.enemies;
   for(let i=0;i<A.length;i++){const e=A[i];if(e.alive&&!e.blimp&&!e.inC)drawEnemy(c,e);}
   for(const v of G.vehs)drawVeh(c,v,t);
@@ -3823,10 +3897,9 @@ R.draw=function(){
   for(let ps=1;ps<4;ps++)for(const tw of G.towers)drawTowerPass(c,tw,t,ps);
   for(const tw of G.towers){drawTowerTop(c,tw);if(tw.st.farm&&tw.bank>0){c.font='700 '+12*R.tk+'px '+FONT;c.textAlign='center';c.lineWidth=3*R.tk;c.strokeStyle='#fff';c.strokeText('$'+fmt(tw.bank),tw.x,tw.y+36);c.fillStyle='#1f7a45';c.fillText('$'+fmt(tw.bank),tw.x,tw.y+36);}}
   for(const tw of G.towers)if(tw.chip&&tw.chip.q.length)drawChipSuck(c,tw,t);
-  R.ps=Math.min(1.85,Math.max(1.3,1.15/(R.s||1)));for(const p of G.projs)drawProj(c,p);
+  R.ps=Math.min(1.85,Math.max(1.3,1.15/(R.s||1)));for(const p of G.projs)if(p.vis!=='flame')drawProj(c,p);
   for(const tw of G.towers){if(tw.torn)for(const T0 of tw.torn)drawTornado(c,T0,t);if(tw.bees)for(const b of tw.bees)drawBee(c,b,t);if(tw.doves&&tw.doves.length)drawDoves(c,tw,t);}
   for(const b of G.balls){const k=.5+.5*Math.sin(t*20);g.ci(c,b.x,b.y,9+k*2,'rgba(124,198,255,.3)');g.ci(c,b.x,b.y,5.5,'#bfe6ff','#7cc6ff',1.5);g.ci(c,b.x,b.y,2.2,'#fff');}
-  for(const s of G.sweeps){if(s.delay>0)continue;c.save();c.translate(s.x,s.y);c.rotate(s.rot);drawRang(c,-6,0,3.6,'#e0b11e');c.restore();}
   for(const ph of G.phx){c.save();c.translate(ph.x,ph.y);const K=ph.lava?2.1:ph.perm?1.35:1,W=ph.lava?'#e8390e':ph.perm?'#ff5a1f':'#ff7a1a',B=ph.lava?'#8f1d0a':'#ff5a36';   // Wizard Lord's own phoenix is bigger, the Lava Phoenix bigger still
     if(ph.lava)g.ci(c,0,0,34+Math.sin(t*9)*2,'rgba(255,120,30,.22)');c.scale(K,K);c.rotate(ph.ang+Math.PI/2);const w=Math.sin(t*14)*5;
     g.pg(c,[0,-4,-16,-8-w,-6,4],W,INK,.8/K+.2);g.pg(c,[0,-4,16,-8-w,6,4],W,INK,.8/K+.2);if(ph.lava||ph.perm){g.pg(c,[-3,-4,-11,-5-w*.7,-5,1],'#ffd43b');g.pg(c,[3,-4,11,-5-w*.7,5,1],'#ffd43b');}
@@ -3971,48 +4044,68 @@ function tFire(c,n,r0,r1,col,w,off){tackFire(c,n,r0,r1,col,w,off);}   // a ring 
 
 /* ---------- Primary ---------- */
 function heldDarts(c,a,b){   // the darts in his hand, the same ones from above and standing
-  const n=b>=4?5:b>=3?3:1,L=n>1?10:a>=1?11.4:9.4,w=a>=1?(n>1?2.9:3.7):1.6,hl=a>=1?(n>1?6.4:7.6):3.4,col=b>=4?'#2fbf71':a>=1?'#e5484d':'#c3cad2';
+  const n=b>=4?5:b>=3?3:1,L=n>1?10:a>=1?11.4:9.4,w=a>=1?(n>1?2.9:3.7):b>=5?2.3:1.6,hl=a>=1?(n>1?6.4:7.6):b>=5?4.6:3.4,col=b>=5?'#ffd43b':b>=4?'#2fbf71':a>=1?'#e5484d':'#c3cad2';
   for(let k=0;k<n;k++)at(c,0,0,(k-(n-1)/2)*(n>3?.33:.36),1,()=>{g.ln(c,0,0,L,0,b>=4&&a>=1?'#e5484d':'#5b4636',1.5);if(a>=2)g.pg(c,[L-hl*.55,0,L-hl-2.4,-3,L-hl-1,0,L-hl-2.4,3],'#eef2f6',INK,.5);
    g.pg(c,[L+2,0,L+2-hl,-w,L+2-hl,w],col,INK,.55);g.pg(c,[0,0,-2.6,-2.1,-1,0,-2.6,2.1],'#e5484d');});}
-TOPG.dart={hand:[9.2,8.3],off:[7,-9.2],
- tip:(a,b)=>a>=3?[a>=4?16.6:15.4,8.3]:[a>=2?18:17,8.3],
+// The Ultra-Juggernaut's ball, in his hands and in the air: BTD6's black iron with glowing orange grooves and steel spikes
+function ultraBall(c,r){
+ for(let i=0;i<8;i++){const n=i*TAU/8+.2,q=.24;g.pg(c,[Math.cos(n-q)*(r-.8),Math.sin(n-q)*(r-.8),Math.cos(n)*(r*1.36),Math.sin(n)*(r*1.36),Math.cos(n+q)*(r-.8),Math.sin(n+q)*(r-.8)],'#cfd5dc',INK,r*.075);}
+ g.ci(c,0,0,r,'#2b2f36',INK,r*.12);for(let i=0;i<4;i++){const n=i*TAU/4+.6;g.ln(c,Math.cos(n)*r*.42,Math.sin(n)*r*.42,Math.cos(n)*r*.88,Math.sin(n)*r*.88,'#ff5a1f',r*.17);}
+ g.ci(c,0,0,r*.42,'#5b6470','#ff5a1f',r*.17);}
+TOPG.dart={t5:true,ext:29,sheet:(a,b)=>a>=5?{s:1.9,dx:7}:{},hand:(a,b)=>a>=5?[10,6.4]:[9.2,8.3],off:(a,b)=>a>=5?[10,-6.4]:b>=5?[9.2,-8.3]:[7,-9.2],two:(a,b)=>a>=5||b>=5,
+ tip:(a,b,org,tw)=>a>=5?[17,0]:a>=3?[a>=4?16.6:15.4,8.3]:b>=5?[17,tw&&tw.sn&1?-9.4:9.4]:[a>=2?18:17,8.3],
  under(c,a,b){
   g.ln(c,-HEADR,0,-HEADR-4.6,-1.4,'#e5484d',1.6);g.ln(c,-HEADR,0,-HEADR-3.7,2.4,'#e5484d',1.3);                  // the headband's knot and loose ends
-  if(a===2)at(c,-5.2,-5.2,Math.PI*1.23,1,()=>{g.ln(c,0,0,5.4,0,'#5b4636',1.5);g.pg(c,[9.4,0,4.6,-2.5,4.6,2.5],'#e5484d',INK,.6);});   // Razor Darts: a spare one in his belt
-  if(b>=4)at(c,-7,-.6,.42,1,()=>{for(let i=0;i<5;i++)g.ln(c,-1.7+i*.85,-5,-2.4+i*1.2,-9.4,'#2fbf71',1.2);g.rr(c,-2.3,-6,4.6,12,1.5,'#8b5a2b',INK,1);});             // Seeker Volley: the quiver
-  if(a>=4)for(const d of[-150,-112,-74,74,112,150]){const n=d*Math.PI/180,q=.3;g.pg(c,[Math.cos(n-q)*5.6,Math.sin(n-q)*5.6,Math.cos(n)*9.5,Math.sin(n)*9.5,Math.cos(n+q)*5.6,Math.sin(n+q)*5.6],'#8a94a3',INK,.7);}},   // Mega Spike Ball: spikes all round his head
+  if(a===2&&b<5)at(c,-5.2,-5.2,Math.PI*1.23,1,()=>{g.ln(c,0,0,5.4,0,'#5b4636',1.5);g.pg(c,[9.4,0,4.6,-2.5,4.6,2.5],'#e5484d',INK,.6);});   // Razor Darts: a spare one in his belt
+  if(b===4)at(c,-7,-.6,.42,1,()=>{for(let i=0;i<5;i++)g.ln(c,-1.7+i*.85,-5,-2.4+i*1.2,-9.4,'#2fbf71',1.2);g.rr(c,-2.3,-6,4.6,12,1.5,'#8b5a2b',INK,1);});            // Seeker Volley: the quiver
+  if(b>=5)mir(c,()=>at(c,-6.6,3.4,2.55,1,()=>{for(let i=0;i<3;i++)at(c,-1.9+i*1.9,-5,(i-1)*.26,1,()=>{g.ln(c,0,0,0,-3,'#5b4636',1.2);g.pg(c,[-1.35,-2.2,-1.35,-5.6,0,-4.6,1.35,-5.6,1.35,-2.2],'#ffd43b',INK,.5);});g.rr(c,-2.9,-6.2,5.8,11,1.6,'#1f8f55',INK,1.1);g.rr(c,-2.9,-4.6,5.8,2.1,.3,'#ffd43b',INK,.6);}));   // Seeker Storm: two green quivers, one over each shoulder
+  if(a>=4)for(const d of[-150,-112,-74,74,112,150]){const n=d*Math.PI/180,q=a>=5?.34:.3,R=a>=5?12:9.5;g.pg(c,[Math.cos(n-q)*5.6,Math.sin(n-q)*5.6,Math.cos(n)*R,Math.sin(n)*R,Math.cos(n+q)*5.6,Math.sin(n+q)*5.6],a>=5?'#4b535e':'#8a94a3',INK,a>=5?.9:.7);}},   // Mega Spike Ball: spikes all round his head, big dark iron ones for the Ultra-Juggernaut
  item(c,a,b,h,o){
   if(b>=1){const cuff=(x,y,sy)=>at(c,x*.72,sy+(y-sy)*.72,Math.atan2(y-sy,x),1,()=>g.rr(c,-1.3,-2.15,2.6,4.3,.9,'#3e7bfa',INK,.6));cuff(o[0],o[1],-7.2);cuff(h[0],h[1],7.2);}   // Long Throw's sweatbands
+  if(a>=5){at(c,17.4,0,.1,1,()=>ultraBall(c,8.2));return;}                                                       // both hands on a ball bigger than his head
   if(a>=3){at(c,h[0],h[1],0,.85,()=>GEAR.dart.hand(c,a,b,1,0));return;}
+  if(b>=5){for(const q of[h,o])at(c,q[0],q[1],q[1]>0?.12:-.12,.85,()=>heldDarts(c,a,b));return;}                   // five darts in each hand
   at(c,h[0],h[1],0,.85,()=>heldDarts(c,a,b));},
- head(c,a,b){tHead(c);tBand(c,'#e5484d');if(b>=2)g.rr(c,HEADR-2.6,-3.4,3.4,6.8,1.3,'#5bc0eb',INK,.9);}};          // Eagle Eye goggles
+ head(c,a,b){if(b>=5){g.ci(c,0,0,HEADR,'#1f8f55',INK,2.2);tBand(c,'#e5484d',2);g.rr(c,HEADR-2.8,-3.9,3.8,7.8,1.5,'#b6ff5c',INK,1);return;}   // Seeker Storm: a green hood under the headband, goggles lit up green
+  tHead(c);tBand(c,'#e5484d');if(b>=2)g.rr(c,HEADR-2.6,-3.4,3.4,6.8,1.3,'#5bc0eb',INK,.9);}};          // Eagle Eye goggles
 
 /* Boomerang, colors after BTD5: a yellow hood with an orange chevron. Glaives turn the hood red with a blue X, then into a big open grey one. Power
    gives him a steel arm. The path that's behind paints a stripe on the hood, and what he throws always shows the Glaives tier. */
-TOPG.rang={hand:[9.2,8.3],off:[7,-9.2],tip:(a,b)=>[14.5,8.3],
- under(c,a,b){if(b>=4)at(c,-7.6,0,Math.PI,1.55,()=>drawRang(c,-1,0,1.15,'#e0b11e'));},                          // Mega Rang: the giant one across his back
+TOPG.rang={t5:true,hand:[9.2,8.3],off:(a,b)=>b>=5?[9.2,-8.3]:[7,-9.2],two:(a,b)=>b>=5,tip:(a,b,org,tw)=>[14.5,b>=5&&tw&&tw.sn&1?-8.3:8.3],
+ under(c,a,b){if(b>=5)g.el(c,-9.4,0,6.4,12.6,'rgba(87,232,107,.32)');
+  if(b>=4)at(c,-7.6,0,Math.PI,b>=5?1.8:1.55,()=>drawRang(c,-1,0,1.15,b>=5?'#57e86b':'#e0b11e'));},                 // Mega Rang: the giant one across his back. Perma Charge lights it up green
  item(c,a,b,h,o){
-  if(b>=3){const an=Math.atan2(h[1]-7.2,h[0]),big=b>=4;at(c,0,7.2,an,1,()=>{const L=Math.hypot(h[0],h[1]-7.2);  // Bionic Arm: a steel forearm with a blue light, bigger for Mega Rang
-    g.rr(c,2.4,big?-2.9:-2.3,L-2,big?5.8:4.6,1.3,'#7b8794',INK,1);g.rr(c,3.6,big?-1.1:-.9,L-5.2,big?2.2:1.8,.8,big?'#ffd43b':'#5ce1e6');});}
-  at(c,h[0]+1.4,h[1],0,1,()=>{
-   if(b>=2)g.ci(c,3.6,0,a>=2?6.2:5.9,'rgba(255,106,61,.5)');                                                     // Red Hot 'Rangs: glowing
+  if(b>=3)for(const s of b>=5?[-1,1]:[1]){const an=Math.atan2(h[1]-7.2,h[0]),big=b>=4;c.save();c.scale(1,s);at(c,0,7.2,an,1,()=>{const L=Math.hypot(h[0],h[1]-7.2);  // Bionic Arm: a steel forearm with a blue light, bigger for Mega Rang
+    g.rr(c,2.4,big?-2.9:-2.3,L-2,big?5.8:4.6,1.3,'#7b8794',INK,1);g.rr(c,3.6,big?-1.1:-.9,L-5.2,big?2.2:1.8,.8,b>=5?'#57e86b':big?'#ffd43b':'#5ce1e6');});c.restore();}
+  for(const w of b>=5?[o,h]:[h])at(c,w[0]+1.4,w[1],0,1,()=>{                                                        // Perma Charge: a steel arm and a boomerang on both sides
+   if(b>=2)g.ci(c,3.6,0,a>=2?6.2:5.9,b>=5?'rgba(87,232,107,.5)':'rgba(255,106,61,.5)');                                                     // Red Hot 'Rangs: glowing
+   if(a>=5){glaiveLord(c,3.6,0,6.4,b>=2);return;}
    if(a>=2){const R=a>=4?5.2:4.5,col=a>=4?'#e0b11e':a>=3?'#3e7bfa':'#d5dbe1';c.beginPath();for(let j=0;j<12;j++){const A=j*TAU/12,r=j%2?R-1.1:R+.7;c.lineTo(3.6+Math.cos(A)*r,Math.sin(A)*r);}c.closePath();c.fillStyle=b>=2?'#ff6a3d':col;c.fill();c.strokeStyle=INK;c.lineWidth=.9;c.stroke();g.ci(c,3.6,0,2.4,b>=2?col:'#ffffff',INK,.6);g.ci(c,3.6,0,.8,INK);}
-   else drawRang(c,2.4,0,a>=1?1.25:.95,b>=2?'#ff6a3d':a>=1?'#3e7bfa':'#c98a2b');});},
+   else drawRang(c,2.4,0,a>=1?1.25:.95,b>=5?'#57e86b':b>=2?'#ff6a3d':a>=1?'#3e7bfa':'#c98a2b');});},
  head(c,a,b){
-  if(a>=4){c.beginPath();c.moveTo(5,-7.4);c.quadraticCurveTo(-4,-9,-9.4,0);c.quadraticCurveTo(-4,9,5,7.4);c.quadraticCurveTo(7,0,5,-7.4);c.closePath();c.fillStyle='#dfe4ea';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();   // Glaive Lord: the big open hood
-   g.pg(c,[5,-5.4,-3.6,0,5,5.4],'#7a4fd0',INK,.9);if(b>=1)g.rr(c,-5.6,-5.6,2.8,11.2,.8,b>=2?'#ff6a3d':'#3e7bfa',INK,.6);if(b>=1)g.pg(c,[5,-5.4,-3.6,0,5,5.4],'#7a4fd0',INK,.9);return;}
-  const col=a>=3?'#d0342c':b>=3?'#4b5563':'#f2b705';g.ci(c,0,0,HEADR,col,INK,2.2);
+  if(a>=4){c.beginPath();c.moveTo(5,-7.4);c.quadraticCurveTo(-4,-9,-9.4,0);c.quadraticCurveTo(-4,9,5,7.4);c.quadraticCurveTo(7,0,5,-7.4);c.closePath();c.fillStyle=a>=5?'#2a2140':'#dfe4ea';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();   // M.O.A.R. Glaives: the big open steel hood, like BTD6's
+   if(b>=1)g.rr(c,-5.6,-5.6,2.8,11.2,.8,b>=2?'#ff6a3d':'#3e7bfa',INK,.6);
+   if(a>=5){for(const q of[-1,1]){c.beginPath();c.moveTo(3.4,q*6.6);c.quadraticCurveTo(-3.6,q*7.6,-7.6,q*.9);c.strokeStyle='#7a4fd0';c.lineWidth=1.5;c.stroke();}
+    g.pg(c,[5.6,-6,-2.6,0,5.6,6,6.2,3.2,1.6,0,6.2,-3.2],'#ff2f36',INK,.8);}   // Glaive Lord: a black hood edged in purple with a red chevron
+   else g.pg(c,[5,-5.4,-3.6,0,5,5.4],'#7a4fd0',INK,.9);return;}
+  const col=a>=3?'#d0342c':b>=5?'#252a31':b>=3?'#4b5563':'#f2b705';
+  g.ci(c,0,0,HEADR,col,INK,2.2);
   inHead(c,0,()=>{
    if(a>=3)for(const q of[-1,1])g.ln(c,-5,-5*q,5,5*q,'#3e7bfa',2.3);                                              // Glaive Ricochet: blue X
    else if(b<3)for(let i=0;i<=a;i++)at(c,2.4-i*3,0,0,1,()=>{c.beginPath();c.moveTo(-1.6,-6);c.lineTo(1.8,0);c.lineTo(-1.6,6);c.strokeStyle='#e8701a';c.lineWidth=1.5;c.stroke();});   // a chevron per Glaives tier
    if(b>=1&&b<3)g.rr(c,-7,-1.5,14,3,0,b>=2?'#ff6a3d':'#ffffff',INK,.6);                                             // Strong Arm: a white stripe, red hot at 2
-   if(b>=3){g.rr(c,.2,-7,3,14,0,b>=4?'#e0b11e':'#ff6a3d',INK,.7);if(a>=1)g.rr(c,-4.6,-7,2.4,14,0,'#3e7bfa',INK,.6);if(a>=2)g.rr(c,-7,-1.2,7,2.4,0,'#d5dbe1',INK,.6);}});}};
+   if(b>=5)for(const q of[-1,1])g.rr(c,-7,q*2.2-.85,14,1.7,0,'#57e86b');                      // Perma Charge: a dark helmet with two green stripes, like BTD6's
+   else if(b>=3)g.rr(c,.2,-7,3,14,0,b>=4?'#e0b11e':'#ff6a3d',INK,.7);
+   if(b>=3){if(a>=1)g.rr(c,-4.6,-7,2.4,14,0,'#3e7bfa',INK,.6);if(a>=2)g.rr(c,-7,-1.2,7,2.4,0,'#d5dbe1',INK,.6);}});}};
 
+// Glaive Lord's glaives, in his hand and circling him: dark steel, white points and a lit blue middle, like BTD6's
+function glaiveLord(c,x,y,r,hot){at(c,x,y,0,r/6.4,()=>{for(let i=0;i<4;i++)at(c,0,0,i*TAU/4,1,()=>{c.beginPath();c.moveTo(1.4,-3.6);c.quadraticCurveTo(6.4,-3.4,8.4,1.2);c.quadraticCurveTo(4.6,.4,2.4,3);c.closePath();c.fillStyle='#3a3350';c.fill();c.strokeStyle=INK;c.lineWidth=.9;c.stroke();g.pg(c,[8.4,1.2,5.6,-1.9,5,.5],'#ffffff');});
+ g.ci(c,0,0,3.4,hot?'#ff6a3d':'#4fe3ff',INK,.9);g.ci(c,0,0,1.2,'#ffffff');});}
 /* Bomb: the cannon turns to its aim and he stands behind it. After BTD5: black cannon with wooden wheels, a red ring, a red burst, then green;
-   the missile path swaps the barrel for a launcher. a = Missiles, b = Frags. */
-const BOMBL=(a,b)=>a>=4?18.5:a>=3?17.2:a>=2?16.4:a>=1?15.4:14.2;
-TOPG.bomb={hand:[2.4,8.2],off:[2.4,-8.2],at:[-7.6,0],sh:7.6,norec:true,tip:(a,b)=>[BOMBL(a,b),0],
- item(c,a,b,h,o,rec){const L=BOMBL(a,b),W=a>=1?5.6:4.6,k=rec*1.8;
+   the missile path swaps the barrel for a launcher. a = Missiles, b = Frags. The tier 5s are after BTD6's (bombBig). */
+const BOMBL=(a,b)=>a>=5?21.4:b>=5?20.4:a>=4?18.5:a>=3?17.2:a>=2?16.4:a>=1?15.4:14.2;
+TOPG.bomb={t5:true,ext:28,sheet:(a,b)=>a>=5||b>=5?{s:1.95,dx:4}:{},hand:[2.4,8.2],off:[2.4,-8.2],at:[-7.6,0],sh:7.6,norec:true,tip:(a,b)=>[BOMBL(a,b),0],
+ item(c,a,b,h,o,rec){if(a>=5||b>=5){bombBig(c,a,b,rec);return;}const L=BOMBL(a,b),W=a>=1?5.6:4.6,k=rec*1.8;
   mir(c,()=>{g.rr(c,3,W-.4,7.6,3.4,1.2,'#a0703c',INK,1);g.ln(c,5.2,W,5.2,W+2.6,'#6b4a26',.9);g.ln(c,8.4,W,8.4,W+2.6,'#6b4a26',.9);});   // wheels
   c.save();c.translate(-k,0);
   const green=b>=3,col=b>=4?'#2f7d2a':green?'#5fb82e':a>=4?'#4b5563':a>=3?'#f2b705':a>=2?'#6b7f3d':'#2f343b';
@@ -4028,10 +4121,25 @@ TOPG.bomb={hand:[2.4,8.2],off:[2.4,-8.2],at:[-7.6,0],sh:7.6,norec:true,tip:(a,b)
   else if(b>=1){g.ci(c,x+.6,0,3.2,'#ff5a36',INK,.6);g.ci(c,x+.6,0,1.5,'#fff');}                                     // Extra Range: a target
   c.restore();
   if(b>=3)for(const q of[[-3.4,9.8],[-6.6,10.8],[-9.6,9.4]].slice(0,b>=4?3:2))g.ci(c,q[0],q[1],2,'#2b2f36',INK,.6),g.ci(c,q[0]+.9,q[1]-1.2,.7,'#ffb020');},   // spare bombs beside him
- head(c,a,b){c.translate(-7.6,0);const col=a>=4?'#c0392b':b>=4?'#2f7d2a':'#6b7d3a';g.ci(c,0,0,HEADR+.5,col,INK,2.2);
-  inHead(c,HEADR-.6,()=>{if(a>=1&&a<4)g.rr(c,-1.4,-7,2.8,14,0,a>=3?'#f2b705':a>=2?'#e5484d':'#f1e6c4',INK,.6);if(b>=3&&b<4)g.rr(c,-7,-1.2,14,2.4,0,'#9bd94a');});
-  if(a>=4)star(c,0,0,3.4,1.5,5,0,'#f5c518',INK,.5);if(b>=4)g.pg(c,[-2,-2.6,2,0,-2,2.6],'#d9f99d');}};
+ head(c,a,b){c.translate(-7.6,0);const col=a>=5?'#23282e':b>=5?'#2f3a63':a>=4?'#c0392b':b>=4?'#2f7d2a':'#6b7d3a';g.ci(c,0,0,HEADR+.5,col,INK,2.2);
+  inHead(c,HEADR-.6,()=>{if(a>=1&&a<4)g.rr(c,-1.4,-7,2.8,14,0,a>=3?'#f2b705':a>=2?'#e5484d':'#f1e6c4',INK,.6);if(b>=3&&b<4)g.rr(c,-7,-1.2,14,2.4,0,'#9bd94a');if(a>=5)g.rr(c,-7,-1.7,14,3.4,0,'#4fc93a',INK,.6);});
+  if(a>=4)star(c,0,0,3.4,1.5,5,0,a>=5?'#eaffd9':'#f5c518',INK,.5);if(b>=5)star(c,0,0,3.7,1.7,5,0,'#ff3b30',INK,.6);else if(b>=4)g.pg(c,[-2,-2.6,2,0,-2,2.6],'#d9f99d');}};
 
+// The two tier 5 cannons, after BTD6's: MOAB Eliminator (black and green, big swept fins) and Circle Crush (a fat navy barrel with a wide red mouth and spikes)
+function bombBig(c,a,b,rec){const L=BOMBL(a,b),k=rec*2.4,burst=(x,r)=>{if(b>=2)star(c,x,0,r+.7,(r+.7)*.5,8,.2,'#ff5a36',INK,.7);else if(b>=1){g.ci(c,x,0,r,'#ff5a36',INK,.6);g.ci(c,x,0,r*.46,'#fff');}};
+ mir(c,()=>{g.rr(c,1.6,6.2,8.6,4.4,1.4,'#39404a',INK,1.1);for(const x of[3.8,5.9,8])g.ln(c,x,6.8,x,10,'#8a94a3',1);});   // steel wheels
+ c.save();c.translate(-k,0);
+ if(a>=5){
+  mir(c,()=>{g.pg(c,[-2,5.6,5,6,1.4,12.6,-7,14.4,-4.4,8.6],'#4fc93a',INK,1.1);g.pg(c,[-1.2,6.6,2.6,6.8,.2,10.4,-3.6,11.4],'#2f7d2a');g.pg(c,[L-9,6,L-4,5.4,L-6.4,9.4,L-10.4,9.8],'#4fc93a',INK,.9);});   // fins, back and front
+  g.rr(c,-1.8,-6.5,L-3.4,13,2.6,'#23282e',INK,1.4);g.pg(c,[L-6.6,-5,L-4,-5,L+1,0,L-4,5,L-6.6,5],'#4fc93a',INK,1.1);g.pg(c,[L-3.4,-2.6,L-.6,0,L-3.4,2.6],'#eaffd9');
+  mir(c,()=>g.rr(c,.6,4.1,L-8.6,1.5,.5,'#4fc93a'));g.ci(c,12,0,2.9,null,INK,2.4);g.ci(c,12,0,2.9,null,'#4fc93a',1.2);g.ci(c,12,0,.9,'#eaffd9');burst(4.4,3);}
+ else{
+  mir(c,()=>{g.pg(c,[3.6,5.6,8.4,11.8,8.6,5.4],'#e5262b',INK,1);g.pg(c,[11,5.6,17,11,16,5],'#e5262b',INK,1);if(a>=2)g.pg(c,[-2.6,5,1.8,6,-6,12.2],'#f2b705',INK,.9);});   // red spikes on both sides (Missile Launcher: yellow fins at the back)
+  c.beginPath();c.moveTo(-2.4,-5.4);c.quadraticCurveTo(-4.8,0,-2.4,5.4);c.quadraticCurveTo(4,9.4,12.4,7);c.lineTo(12.4,-7);c.quadraticCurveTo(4,-9.4,-2.4,-5.4);c.closePath();c.fillStyle='#2f3a63';c.fill();c.strokeStyle=INK;c.lineWidth=1.4;c.stroke();
+  if(a>=1)g.rr(c,-.8,-7,2.4,14,.5,'#f1e6c4',INK,.7);
+  g.pg(c,[11.4,-6.8,L-1.4,-8.4,L-1.4,8.4,11.4,6.8],'#e5262b',INK,1.4);g.el(c,L-1.2,0,3,8.4,'#ff5a4a',INK,1.3);g.el(c,L-.9,0,1.8,6,'#1d2024');
+  star(c,6.6,0,4.6,2.2,8,.2,'#e5262b',INK,.8);g.ci(c,6.6,0,1.5,'#ffd43b',INK,.5);}
+ c.restore();}
 /* Tack: he stands in the middle of a round pink turret (tackLook in render.js has what each upgrade changes). It turns with his aim, because the ring of tacks
    starts at his aim and each tack must leave from a barrel. Parker, Dec 22 2026: not "too busy", with thin short "tubes that shoot out the tacks", thin outlines, and
    "i still wanted him in the tack". */
@@ -4057,41 +4165,70 @@ function tackHatSide(c,a,b,f){c.beginPath();c.moveTo(-6.4,-19.8);c.bezierCurveTo
  c.save();c.translate(.3,-22.2);c.scale(f<0?-1:1,.8);tackMark(c,0,0,.74,tackHatInk(a,b));c.restore();}
 
 /* Ice: Parker, Dec 22 2026: no base under him ("i dont like how ice monkey has a base"), and "the ice should get rid of the hat on cryo cannon and out it
-   on the other path", so the orange fur hood is Arctic Wind's and Flash Freeze's. a = Cold (what he wears), b = Shards (what he carries):
-   blue mittens, icicles on his back, splinters round him, then the cannon. */
-TOPG.ice={hand:(a,b)=>b>=4?[7.6,6.6]:[8.8,6.6],off:(a,b)=>b>=4?[7.6,-6.6]:[8.8,-6.6],tip:(a,b)=>b>=4?[21.4,0]:[12.6,0],
- under(c,a,b){if(b>=2)for(const q of[[-3.6,-5.2,-2.5,9.4],[-3.6,5.2,2.5,9.4],[-4.8,0,Math.PI,10.4]])at(c,q[0],q[1],q[2],1,()=>g.pg(c,[0,-2.7,q[3]*.55,-2,q[3],0,q[3]*.55,2,0,2.7],'#a9e4ff','#1f6fb8',1.1));                              // Deep Freeze: big icicles on his back
-  if(b===3)for(const n of[-1.75,-1.05,1.05,1.75])at(c,Math.cos(n)*13.4,Math.sin(n)*13.4,n,1,()=>g.pg(c,[-2.6,0,0,-1.9,4.2,0,0,1.9],'#ffffff','#1f6fb8',1.1));},                                                                                 // Ice Shards: loose splinters round him
+   on the other path", so the orange fur hood starts at Ice Shards. a = Brittle (what he wears and his fists), b = Cryo (what he carries):
+   blue mittens, icicles on his back, then the cannon, which grows icicles and at last fires one. After BTD6's top and bottom paths. */
+const icic=(c,x,y,n,L,w,col)=>at(c,x,y,n,1,()=>{g.pg(c,[0,-w,L*.55,-w*.74,L,0,L*.55,w*.74,0,w],col||'#a9e4ff','#1f6fb8',1.1);g.ln(c,L*.12,-w*.3,L*.6,-w*.16,'#ffffff',w*.34);});
+function iceCube(c,x,y,n,k,cry,mit){at(c,x,y,n,k,()=>{if(cry){for(const q of[-1,1])g.pg(c,[-1.4,q*1.2,1.4,q*5.8,5.6,q*6.4,4.4,q*2],'#7fd0ff','#1f6fb8',1.1);g.pg(c,[-3.4,0,-.6,-3.9,5.4,-3.5,11.4,0,5.4,3.5,-.6,3.9],'#d9f6ff','#1f6fb8',1.4);g.pg(c,[-.6,-3.9,1.4,-.6,11.4,0,5.4,-3.5],'#ffffff');g.ln(c,1.4,-.4,10.4,0,'#7fc4ee',.7);return;}   // Super Brittle: a fist of crystals
+ g.rr(c,-2.6,-3.9,7.8,7.8,1.2,'#a9e4ff','#1f6fb8',1.3);if(mit)g.ci(c,1.1,.2,2.7,'#2f7fe0','#174a94',.8);else g.rr(c,-1.2,-2.5,3.4,2.6,.6,'#ffffff');});}                    // Embrittlement: a block of ice round each fist, like BTD6's
+const ICEC=(a,b)=>b>=5?28:b>=4?23.4:21.4;
+TOPG.ice={t5:true,ext:30,sheet:(a,b)=>b>=5?{s:1.8,dx:7}:b>=3?{s:2.1,dx:6}:{},hand:(a,b)=>b>=3?[7.6,6.6]:[8.8,6.6],off:(a,b)=>b>=3?[7.6,-6.6]:[8.8,-6.6],two:(a,b)=>b>=3,tip:(a,b)=>b>=3?[ICEC(a,b),0]:a>=4?[12,7]:[12.6,0],
+ under(c,a,b){if(b===2||b===3)for(const q of[[-3.6,-5.2,-2.5,9.4],[-3.6,5.2,2.5,9.4],[-4.8,0,Math.PI,10.4]])at(c,q[0],q[1],q[2],1,()=>g.pg(c,[0,-2.7,q[3]*.55,-2,q[3],0,q[3]*.55,2,0,2.7],'#a9e4ff','#1f6fb8',1.1));},                              // Deep Freeze: big icicles on his back
  item(c,a,b,h,o){
-  if(b>=4){                                                                                                                       // Cryo Cannon: a fat ice-blue cannon with a flared mouth, held in both hands
-   g.rr(c,2.4,-4.9,13.4,9.8,3.4,'#5bb8f0',INK,1.4);g.rr(c,5.2,-4.9,2.3,9.8,.3,'#ffffff',INK,.7);g.rr(c,10.4,-4.9,2.3,9.8,.3,'#ffffff',INK,.7);
-   g.pg(c,[14.6,-4.5,18.8,-7,18.8,7,14.6,4.5],'#5bb8f0',INK,1.3);g.el(c,18.9,0,2.3,7,'#ffffff',INK,1.3);g.el(c,19.2,0,1.3,4.9,'#17324d');}
-  else{const r=a>=4?5.4:a>=2?4.6:a>=1?4.2:3.4;if(a>=2)g.ci(c,12.6,0,r+2,'rgba(190,233,255,.75)');at(c,12.6,0,0,1,()=>{star(c,0,0,r+.8,(r+.8)*.5,6,0,'#d9f6ff','#1f6fb8',1.1);g.ci(c,0,0,r*.34,'#ffffff');});}                                   // a snow crystal between his hands
-  if(b>=1)for(const q of[h,o])g.ci(c,q[0]+.3,q[1],2.7,'#2f7fe0',INK,1);},                                                         // Permafrost: thick blue mittens
+  if(b>=3){                                                                                                                       // Cryo Cannon: a fat ice-blue cannon with a flared mouth, held in both hands
+   const k=b>=4?1.14:1,X=b>=4?1.4:0,W=4.9*k;
+   if(b>=5){icic(c,13,0,0,16,5.6,'#c9f1ff');for(const q of[-1,1])icic(c,14.6,q*5.2,q*.3,8.4,2.4);}                                    // Icicle Impale: a giant icicle loaded in it
+   g.rr(c,2.4,-W,13.4+X,W*2,3.4,b>=5?'#2f7fd0':'#5bb8f0',INK,1.4);g.rr(c,5.2,-W,2.3,W*2,.3,'#ffffff',INK,.7);g.rr(c,10.4,-W,2.3,W*2,.3,'#ffffff',INK,.7);
+   if(b>=5){g.pg(c,[13.4,-W+.4,17.4,-7.6,17.4,7.6,13.4,W-.4],'#2f7fd0',INK,1.3);g.rr(c,16.6,-7.9,2.4,15.8,.8,'#ffffff',INK,1.1);}
+   else{const m=14.6+X;g.pg(c,[m,-4.5*k,m+4.2,-7*k,m+4.2,7*k,m,4.5*k],'#5bb8f0',INK,1.3);
+    if(b>=4)for(const q of[-1.32,-.62,.62,1.32])icic(c,m+2,q*5.2,q*.62,8.6,1.9,'#c9f1ff');                                          // Icicles: they grow all round the mouth
+    g.el(c,m+4.3,0,2.3*k,7*k,'#ffffff',INK,1.3);g.el(c,m+4.6,0,1.3*k,4.9*k,'#17324d');}}
+  else if(a<4){const r=a>=2?4.6:a>=1?4.2:3.4;if(a>=2)g.ci(c,12.6,0,r+2,'rgba(190,233,255,.75)');
+   if(a>=3)for(let i=0;i<6;i++){const n=i*TAU/6+.52;at(c,12.6+Math.cos(n)*6.4,Math.sin(n)*6.4,n,1,()=>g.pg(c,[-2,-1.7,3.6,0,-2,1.7],'#ffffff','#1f6fb8',1));}                                                                                 // Ice Shards: the crystal is bursting
+   star(c,12.6,0,r+.8,(r+.8)*.5,6,0,'#d9f6ff','#1f6fb8',1.1);g.ci(c,12.6,0,r*.34,'#ffffff');}                                                                                                                                                 // a snow crystal between his hands
+  if(a>=4)for(const q of[h,o]){const n=Math.atan2(q[1]*.12,1);if(b>=1)at(c,q[0]*.42,q[1]*1.03,0,1,()=>g.rr(c,-1.7,-2.7,3.4,5.4,1.2,'#2f7fe0',INK,.9));iceCube(c,q[0]+.6,q[1],n,a>=5?1.14:1,a>=5,b>=1);}
+  else if(b>=1)for(const q of[h,o])g.ci(c,q[0]+.3,q[1],2.7,'#2f7fe0',INK,1);},                                                     // Permafrost: thick blue mittens (frozen inside the ice blocks, a blue sleeve under the crystals)
  head(c,a,b){
-  if(a>=3){                                                                                                                       // Arctic Wind: an orange hood with a ring of fur
-   if(a>=4)for(let i=0;i<7;i++){const n=1.15+i*(TAU-2.3)/6;g.pg(c,[Math.cos(n-.26)*6,Math.sin(n-.26)*6,Math.cos(n)*13,Math.sin(n)*13,Math.cos(n+.26)*6,Math.sin(n+.26)*6],'#8fdcff','#1f6fb8',1);}                                           // Flash Freeze: a crown of ice round the hood
+  if(a>=5){                                                                                                                       // Super Brittle: a head of blue ice spikes
+   for(const q of[[-2.1,9.6],[2.1,9.6],[-1.45,8],[1.45,8],[-2.65,11],[2.65,11],[Math.PI,13]])icic(c,Math.cos(q[0])*4,Math.sin(q[0])*4,q[0],q[1],2.7,'#4aa8ec');
+   g.ci(c,0,0,HEADR+.2,'#5b45c4',INK,2.1);for(const q of[-1,1])g.pg(c,[5.6,q*.7,4,q*4.3,-1.6,q*4.4,2,q*1.5],'#c9f1ff','#1f6fb8',.8);return;}
+  if(a>=3){                                                                                                                       // Ice Shards: an orange hood with a ring of fur (Parker: the hat goes on this path)
+   if(a>=4)for(let i=0;i<7;i++){const n=1.15+i*(TAU-2.3)/6;g.pg(c,[Math.cos(n-.26)*6,Math.sin(n-.26)*6,Math.cos(n)*13,Math.sin(n)*13,Math.cos(n+.26)*6,Math.sin(n+.26)*6],'#8fdcff','#1f6fb8',1);}                                           // Embrittlement: a crown of ice round the hood
    for(let i=0;i<12;i++){const n=i*TAU/12;g.ci(c,Math.cos(n)*6.2,Math.sin(n)*6.2,2.1,'#fff3e0',INK,.7);}g.ci(c,0,0,5.8,'#e8862e',INK,.9);g.rr(c,2.4,-2.8,2.7,5.6,1.3,'#5b3a1e');return;}
-  g.ci(c,0,0,HEADR,a>=2?'#2f8de4':'#eaf7ff',INK,2.2);
-  if(a>=1){const col=a>=2?'#ffffff':'#2f8de4';for(let i=0;i<3;i++){const n=i*Math.PI/3;g.ln(c,-Math.cos(n)*3.4,-Math.sin(n)*3.4,Math.cos(n)*3.4,Math.sin(n)*3.4,col,1.5);}}                                                                     // a snowflake on the cap, then a blue cap
+  if(b>=5)for(const n of[-1.35,1.35,-1.95,1.95,-2.55,2.55,Math.PI])icic(c,Math.cos(n)*4.2,Math.sin(n)*4.2,n,Math.abs(n)>3?13:Math.abs(n)>2.4?11:Math.abs(n)>1.8?9.4:7.4,2.6,'#c9f1ff');                                                                                                    // Icicle Impale: a crown of icicles
+  else if(b>=4)for(const q of[[-1.4,Math.PI-.5,8.4],[1.4,Math.PI+.5,8.4],[0,Math.PI,12.4]])icic(c,-2.6,q[0]*-1,q[1],q[2],2.5,'#c9f1ff');                                                                                                       // Icicles: a fin of ice down the back of his head
+  g.ci(c,0,0,HEADR,a>=2?'#2f8de4':b>=4&&!a?'#7ccbff':'#eaf7ff',INK,2.2);
+  if(a>=1){const col=a>=2?'#ffffff':'#1f6fd0';for(let i=0;i<3;i++){const n=i*Math.PI/3;g.ln(c,-Math.cos(n)*3.4,-Math.sin(n)*3.4,Math.cos(n)*3.4,Math.sin(n)*3.4,col,1.5);}}                                                                     // a snowflake on the cap, then a blue cap
+  else if(b>=4)g.pg(c,[3.4,0,0,-3.4,-3.4,0,0,3.4],'#eafaff','#1f6fb8',.9);
   else g.ci(c,0,0,1.3,'#5bc0eb');}};
 
 /* Glue: a cap, a thin oval tank across his back and a glue gun. Parker, Dec 22 2026: "the glue tank should be thinner and oval shaped not a circle".
-   a = Melt: the glue's color (orange, lime, green, dark green), then a blue cap and a navy one. b = Spread: the nozzle, then a red cap with drips and a
-   yellow one with a second tank. */
-const GLUEN=(a,b)=>b>=4?20.4:b>=3?19.6:18.8;
-TOPG.glue={hand:[8,6.2],off:[13.6,1.6],tip:(a,b)=>[GLUEN(a,b),3.4],
- under(c,a,b){const C=GLUE_COLS[glueTier(a)],f=a===1?'#ff8c1a':C.f,d=a===1?'#c75f00':C.d,x=-8.3;
-  if(b>=4){g.el(c,x-5.2,0,2.7,6.2,f,INK,1.2);}                                                                  // Glue Rain: a second tank
-  tHose(c,x,6,-3,12.4,8,5.4,d,1.5);
-  g.el(c,x,0,3.1,7.6,f,INK,1.3);g.el(c,x-.9,-2.6,.7,2.6,'rgba(255,255,255,.7)');
+   a = Melt: the glue's color (orange, lime, green, dark green), then a blue cap, a navy one and the Circle Solver's lime hood. b = Spread: the nozzle, then
+   BTD6's MOAB glue: a white cap and pink nozzles, a grey helmet with a gun in each hand, and a black one with a white tank. */
+const GLUEN=(a,b)=>a>=5?21.4:b>=5?21.8:b>=4?20.4:b>=3?20.6:18.8,MPINK='#ff5fa2';
+function glueGun(c,y,e,f,k){k=k||1;g.rr(c,6.8,y-2.6*k,8,5.2*k,1.6,f,INK,1);g.rr(c,14,y-1.4*k,e-15.6,2.8*k,.5,'#4b535e',INK,.8);g.pg(c,[e-4,y-1.6*k,e,y-3*k,e,y+3*k,e-4,y+1.6*k],MPINK,INK,.9);}   // a gun with a pink tip
+TOPG.glue={t5:true,sheet:(a,b)=>b>=4||a>=5?{s:2.15,dx:5}:{},hand:(a,b)=>b>=4?[8,6.4]:[8,6.2],off:(a,b)=>b>=4?[8,-6.4]:[13.6,1.6],two:(a,b)=>b>=4,tip:(a,b,org,tw)=>[GLUEN(a,b),b>=4?(tw&&tw.sn&1?-6.6:6.6):a>=5?2.4:3.4],
+ under(c,a,b){const C=GLUE_COLS[glueTier(a,b)],f=a===1?'#ff8c1a':C.f,d=a===1?'#c75f00':C.d,x=b>=5?-9.2:-8.3;
+  if(b>=4)mir(c,()=>tHose(c,x,5.4,-4,13.6,8,7.2,d,1.5));else tHose(c,x,6,-3,12.4,8,5.4,d,1.5);
+  if(b>=5){g.el(c,x,0,4.6,9,'#ffffff',INK,1.4);g.el(c,x,0,2,5.8,f,INK,.8);at(c,x-1,0,0,1,()=>{g.ci(c,0,0,2.9,null,INK,2.4);g.ci(c,0,0,2.9,null,'#e5262b',1.3);g.ln(c,-2.6,0,2.6,0,'#e5262b',1.1);g.ln(c,0,-2.6,0,2.6,'#e5262b',1.1);});return;}   // Super Glue: a white tank with a red valve wheel
+  if(a>=5){g.el(c,x,0,4.2,8.6,'#23282e',INK,1.3);g.el(c,x,0,2.1,5.9,f,INK,.8);for(const y of[-2.6,1.4])g.ci(c,x+(y>0?.4:-.3),y,.9,'#f4ffd0');return;}                       // The Circle Solver: a black tank with a window of acid
+  g.el(c,x,0,b>=4?3.7:3.1,b>=4?8.4:7.6,f,INK,1.3);g.el(c,x-.9,-2.6,.7,2.6,'rgba(255,255,255,.7)');
   if(a>=4){g.rr(c,x-3.3,-1.2,6.6,2.4,.4,'#d7ff8a',INK,.7);}},                                                   // Liquefier: a bright strap on the tank
- item(c,a,b,h,o){const C=GLUE_COLS[glueTier(a)],e=GLUEN(a,b),f=a===1?'#ff8c1a':C.f,d=a===1?'#c75f00':C.d;
+ item(c,a,b,h,o){const C=GLUE_COLS[glueTier(a,b)],e=GLUEN(a,b),f=a===1?'#ff8c1a':C.f,d=a===1?'#c75f00':C.d;
+  if(b>=4){for(const s of[-1,1])glueGun(c,s*6.6,e,b>=5?'#2b3038':'#d7dde4',b>=5?1.3:1);for(const s of[-1,1])g.rr(c,8.6,s*6.6-1.4,3.4,2.8,.8,f,INK,.6);   // Relentless Glue: a gun in each hand. Super Glue: two big black ones
+   if(b>=5)for(const s of[-1,1])at(c,1.4,s*7.2,0,1,()=>g.rr(c,-1.7,-2.4,3.4,4.8,.8,'#ffd43b',INK,.8));return;}                                             // and yellow straps over his shoulders
+  if(a>=5){                                                                                                      // The Circle Solver: a fat drum gun
+   g.rr(c,5.8,-1.6,11,8,2.2,'#2f7d2a',INK,1.2);g.ci(c,10.6,2.4,4.6,f,INK,1.1);g.ci(c,10.6,2.4,1.8,'#23282e');g.rr(c,15.6,.2,3.4,4.4,.6,'#23282e',INK,.8);
+   if(b>=2)for(const q of[-1,1])g.pg(c,[e-3.4,2.4+q*.4,e+.4,2.4+q*1.2,e-.2,2.4+q*6,e-3.8,2.4+q*2.6],f,INK,.9);   // Stickier Glue: two nozzles
+   else{const w=b>=1?5.2:3.4;g.pg(c,[e-3,1,e,2.4-w,e,2.4+w,e-3,3.8],d,INK,.9);}return;}
   g.rr(c,6.6,1,8.4,4.8,1.6,f,INK,1);
-  if(b===2)for(const y of[.3,6.5]){at(c,13.4,3.4,Math.atan2(y-3.4,5)*.9,1,()=>{g.rr(c,0,-1.2,5.4,2.4,.4,'#5b6470',INK,.7);g.pg(c,[3.6,-1.3,6.6,-2.7,6.6,2.7,3.6,1.3],d,INK,.8);});}           // Stickier Glue: a double nozzle
-  else{g.rr(c,14.4,2.2,e-15.4,2.4,.5,'#5b6470',INK,.7);const w=b>=3?5.2:b>=1?3.7:1.6;g.pg(c,[e-3,2.2,e,3.4-w,e,3.4+w,e-3,4.6],b>=4?'#ffd43b':b>=3?'#e5484d':b>=1?d:'#3a3f47',INK,.8);}
-  if(b>=3)for(const q of[[-1,-11.8,2.1],[4,11.4,1.8],[-4.6,11.8,1.4]])g.ci(c,q[0],q[1],q[2],f,INK,.6);},         // Glue Splatter: a few drips
- head(c,a,b){const col=a>=4?'#1f3f77':a>=3?'#2f8de4':b>=4?'#f2b705':b>=3?'#d0342c':'#3f9e38',dk=a>=4?'#152c55':a>=3?'#1f6bb3':b>=4?'#c98a00':b>=3?'#9c1c1f':'#2f7a2a';tCap(c,col,dk,1);}};
+  if(b===2||b===3)for(const y of[.3,6.5]){at(c,13.4,3.4,Math.atan2(y-3.4,5)*.9,1,()=>{const L=b>=3?7:5.4;g.rr(c,0,-1.2,L,2.4,.4,'#5b6470',INK,.7);g.pg(c,[L-1.8,-1.3,L+1.2,b>=3?-3.1:-2.7,L+1.2,b>=3?3.1:2.7,L-1.8,1.3],b>=3?MPINK:d,INK,.8);});}           // Stickier Glue: a double nozzle, longer and pink for MOAB Glue
+  else{g.rr(c,14.4,2.2,e-15.4,2.4,.5,'#5b6470',INK,.7);const w=b>=1?3.7:1.6;g.pg(c,[e-3,2.2,e,3.4-w,e,3.4+w,e-3,4.6],b>=1?d:'#3a3f47',INK,.8);}},
+ head(c,a,b){
+  if(b>=4){const col=b>=5?'#2b3038':'#93a3b8';g.ci(c,0,0,HEADR+.7,col,INK,2.1);g.rr(c,2.2,-4.5,4.2,9,1.7,b>=5?MPINK:'#17202b',INK,.9);                  // a helmet with a visor
+   if(b>=5)g.rr(c,-5.4,-1.1,6.4,2.2,.6,'#ffd43b',INK,.6);else g.arcS(c,-1,0,3,1.9,4.4,'#ffffff',1.2);
+   if(a>=1)g.ci(c,-1.4,0,2.1,a>=2?'#a3dc55':'#ff8c1a',INK,.7);return;}                                              // and the glue he carries, on top of it
+  if(a>=5){g.ci(c,0,0,HEADR+.6,'#9be52a',INK,2.1);inHead(c,HEADR-.5,()=>g.rr(c,-8,-1.5,16,3,0,'#5b6470',INK,.6));for(const y of[-2.7,2.7]){g.ci(c,4.4,y,2.2,'#23282e',INK,.7);g.ci(c,4.6,y,1.2,'#d7ff3d');}return;}   // a lime hood with a grey stripe and lit goggles
+  const col=a>=4?'#1f3f77':a>=3?'#2f8de4':b>=3?'#f4f7fa':'#3f9e38',dk=a>=4?'#152c55':a>=3?'#1f6bb3':b>=3?'#2b3038':'#2f7a2a';tCap(c,col,dk,1);if(b>=3)g.ci(c,0,0,2,MPINK,INK,.6);}};
 
 /* Water: a blue cap and swim goggles, a bucket of balloons, or a soaker held in both hands. */
 TOPG.water={hand:(a,b)=>b>=3?[8,6.4]:[9.2,8.3],off:(a,b)=>b>=3?[14,1.4]:[7,-9.2],
@@ -4621,6 +4758,108 @@ function drawTowerPass(c,tw,t,pass){
   c.restore();}
 function hasTop(k){return !!TOPG[k];}
 
+/* ================= Effects: fire, beams, water, weather, light and the marks on a circle =================
+   Parker, Dec 23 2026: "All 13" and "mimic btd 6 closely where you can if it looks good in our game". Everything is drawn with plain shapes and thin outlines, no images.
+   1. Streams, rings, beams, floods and holy ground go UNDER the circles (drawUnder), so their numbers can always be read. Only weather, splashes and marks go on top.
+   2. An effect is as wide as the area it really hits.
+   3. Looks only: nothing here changes the game or uses its random numbers (rnd). Anything that varies comes from hrand and the time.
+   tests/v5_effects.js checks these. */
+const FIRE=[['#f0560c','#ffab1f','#fff0a0'],['#bf2f0a','#ff6417','#ffbf4a'],['#ff961c','#ffe680','#ffffff'],['#a80f0a','#ff4a14','#ffd04a']];   // edge, middle, inside: fire, napalm, thermite, Inferno Ring
+function flamePath(c,s,v,k){const q=n=>n*s*k;c.beginPath();c.moveTo(q(-1),0);c.quadraticCurveTo(q(-.95),q(-.85),q(-.1),q(-.9));c.quadraticCurveTo(q(.5),q(-.95),q(1.05+v),q(-.8));c.quadraticCurveTo(q(.7),q(-.55),q(.62),q(-.3));
+  c.quadraticCurveTo(q(1.1),q(-.25),q(1.8-v),q(.05));c.quadraticCurveTo(q(1),q(.2),q(.6),q(.38));c.quadraticCurveTo(q(.8),q(.6),q(1.15+v*.5),q(.75));c.quadraticCurveTo(q(.4),q(.98),q(-.1),q(.9));c.quadraticCurveTo(q(-.95),q(.85),q(-1),0);c.closePath();}
+// One chunky flame with three jagged tips, pointing along a. s = half its width, v = -.5 to .5, how its tips lean.
+function drawFlame(c,s,P,w){[1,.76,.46].forEach((k,i)=>{flamePath(c,s,w,k);c.fillStyle=P[i];c.fill();c.translate(-s*(i?.1:.08),0);});}
+// A late round has a hundred of them at once, so each look is drawn once and kept as a picture: 4 colors x 5 shapes x 3 sizes.
+const FLSZ=[9,20,44];
+function flame(c,x,y,a,s,P,v){if(s<.4)return;const z=R.s*R.dpr,px=s*z;let k=0;while(k<FLSZ.length&&FLSZ[k]<px*.95)k++;const n=Math.min(4,Math.round(Math.abs(v)*8));c.save();c.translate(x,y);c.rotate(a);if(v<0)c.scale(1,-1);
+  if(k===FLSZ.length||!z)drawFlame(c,s,P,n/16);
+  else{const key='fl'+FIRE.indexOf(P)+n+k,S=FLSZ[k];let q=R.blc.get(key);if(!q){q=document.createElement('canvas');q.width=Math.ceil(S*3.2)+4;q.height=Math.ceil(S*2.1)+4;const g2=q.getContext('2d');g2.translate(S*1.1+2,q.height/2);drawFlame(g2,S,P,n/16);R.blc.set(key,q);}
+    const m=s/S;c.drawImage(q,-(S*1.1+2)*m,-q.height/2*m,q.width*m,q.height*m);}
+  c.restore();}
+// The Flamethrower's stream: chunky flames leave the nozzle one after another, grow, then shrink to small bits (BTD6's Dragon's Breath).
+function drawSpray(c,tw,t){const q=tw.fq;if(!q||!q.length)return;const a=tw.st.atk.find(w=>w.k==='spray');if(!a)return;const P=FIRE[a.burn&&a.burn.therm?2:a.burn&&a.burn.nap?1:0];
+  for(let i=0;i<q.length;i++){const [t0,x,y,A,L,id]=q[i],k=(t-t0)/SPR_LIFE;if(k<0||k>=1)continue;const h=hrand(id)-.5,d=L*k*(1.45-.45*k),off=h*a.spread*.8*d,s=a.r*(.46+.56*Math.min(1,k*1.8))*(k>.72?1-(k-.72)*2.2:1);
+    c.globalAlpha=k>.85?(1-k)/.15:1;flame(c,x+Math.cos(A)*d-Math.sin(A)*off,y+Math.sin(A)*d+Math.cos(A)*off,A+h*.5,s,P,h);}
+  c.globalAlpha=1;}
+// The Tack's two rings are one row of flames that bursts out of the machine and shrinks at the edge, on a glowing disc as big as the area it hits (BTD6). k: how far the burst is, 0 to 1.
+// Parker, Dec 23: "i like the ring of fire one row" and make the other one "look like that aswell but obviously different".
+function flameRow(c,x,y,r,k,rot,n,w,P,sd,fa){const eo=1-(1-k)*(1-k),sz=k<.2?.5+k*2.5:1-Math.max(0,k-.45)*1.35;c.globalAlpha=fa*(k<.75?1:(1-k)/.25);
+  for(let i=0;i<n;i++){const h=hrand(i*31+sd),a=rot+i*TAU/n+(h-.5)*.12,D=r*(.3+.58*eo)*(.93+.12*h);flame(c,x+Math.cos(a)*D,y+Math.sin(a)*D,a,r*w*sz*(.85+.3*h),P,h-.5);}
+  c.globalAlpha=1;}
+// Ring of Fire: 14 orange flames, once for every shot.
+function fireRing(c,x,y,r,k,rot){const R1=r*(.45+.55*Math.min(1,k*2.4));c.globalAlpha=k<.75?1:(1-k)/.25;g.ci(c,x,y,R1,'rgba(255,96,24,.2)','rgba(255,140,40,.55)',5);g.ci(c,x,y,R1,null,'#f0560c',1.6);flameRow(c,x,y,r,k,rot,14,.125,FIRE[0],0,1);}
+// Inferno Ring: 10 bigger flames in deep red, one burst at a time. It hits 6 times a second, far too fast to draw a burst for each ("make inferno ring less loud"), so they come every .62s
+// and the red disc stays on while it burns. t: how long it's been burning.
+const INF_T=.62;
+function infernoRing(c,x,y,r,t,fa){const w=Math.floor(t/INF_T),k=(t/INF_T-w)/.86;c.globalAlpha=fa;g.ci(c,x,y,r,'rgba(200,24,10,.15)','rgba(255,60,20,.4)',6);g.ci(c,x,y,r,null,'#b3160a',2.2);
+  if(k<1)flameRow(c,x,y,r,k,w*.31,10,.15,FIRE[3],w*7,fa);c.globalAlpha=1;}
+// Sun Stick and Supernova: short rounded sun bars racing along the line it hits, white inside with a thick yellow edge (BTD6's Sun Avatar). Supernova sends them three side by side.
+function sunBeam(c,f,t){const nova=f.vis==='nova',dx=f.x2-f.x1,dy=f.y2-f.y1,L=Math.hypot(dx,dy),fa=Math.min(1,(1-f.t/f.life)*3);c.save();c.translate(f.x1,f.y1);c.rotate(Math.atan2(dy,dx));c.globalAlpha=fa;
+  const lane=(y,w,len,T,ph)=>{const o=(t*1000+ph)%T;for(let x=o-T;x<L;x+=T){const x0=Math.max(0,x),x1=Math.min(L,x+len);if(x1-x0<w*.8)continue;g.rr(c,x0,y-w/2,x1-x0,w,w/2,'#ffc40a','#e07b00',1.2);g.rr(c,x0+w*.24,y-w*.24,x1-x0-w*.48,w*.48,w*.24,'#ffffff');}};
+  if(nova){lane(-f.w*.36,f.w*.34,30,46,0);lane(f.w*.36,f.w*.34,30,46,0);lane(0,f.w*.44,34,46,10);}else lane(0,f.w*.74,30,40,0);
+  c.restore();c.globalAlpha=1;}
+// Water: a blue jet with white foam running along it, W wide to each side of the line.
+function waterStream(c,f,t,W){const dx=f.x2-f.x1,dy=f.y2-f.y1,L=Math.hypot(dx,dy)||1,k=f.t/f.life;c.save();c.translate(f.x1,f.y1);c.rotate(Math.atan2(dy,dx));c.globalAlpha=k<.7?1:(1-k)/.3;
+  const n=Math.max(8,Math.round(L/5)),H=(x,s)=>Math.min(1,.34+x/26)*(W-.6+Math.sin(x*.13-t*30+s)*Math.min(1,W*.1)),edge=m=>{c.beginPath();for(let i=0;i<=n;i++){const x=L*i/n;c.lineTo(x,-H(x,0)*m);}c.arc(L,0,H(L,0)*m,-Math.PI/2,Math.PI/2);for(let i=n;i>=0;i--){const x=L*i/n;c.lineTo(x,H(x,2)*m);}c.closePath();};
+  edge(1);c.fillStyle='#4aa8f5';c.fill();c.strokeStyle='#1c62b8';c.lineWidth=1.1;c.lineJoin='round';c.stroke();
+  c.lineCap='round';const lanes=W>11?5:W>5?3:2;for(let i=0;i<lanes;i++)for(let j=0,m=Math.max(2,Math.round(L/42));j<m;j++){const x=(t*430+i*29+j*L/m)%L,l=13+5*(i%2),y=(i-(lanes-1)/2)/lanes*1.55;if(x+l<L)g.ln(c,x,y*H(x,1),x+l,y*H(x+l,1),i%2?'#ffffff':'#bfe6ff',Math.min(2.6,W*.24));}
+  for(let i=0;i<7;i++){const u=t*4.5+i*.37,q=u%1,a=(hrand(i*13+Math.floor(u)*7)-.5)*2.6,d=W*.6+q*(W*.7+5);g.ci(c,L+Math.cos(a)*d,Math.sin(a)*d,(1.6+W*.13)*(1-q*.6),'#ffffff','#1c62b8',.8);}
+  c.restore();c.globalAlpha=1;}
+// Tsunami: the flooded stretch of track, with white wave crests rolling along it.
+function drawFlood(c,f,t){const L=f.until-f.start,age=G.time-f.start,fa=Math.min(1,age/.2)*Math.min(1,(f.until-G.time)/.45),TW=trackW(G.M),h=TW.p/2;
+  const line=()=>{c.beginPath();for(let d=f.d0;d<=f.d1+.1;d+=6){posAt(Math.min(d,f.d1),SCR,f.p);if(d===f.d0)c.moveTo(SCR.x,SCR.y);else c.lineTo(SCR.x,SCR.y);}};
+  c.lineCap='round';c.lineJoin='round';c.globalAlpha=fa;line();c.strokeStyle='#1c62b8';c.lineWidth=TW.p+TW.e+3;c.stroke();c.strokeStyle='#e6f6ff';c.lineWidth=TW.p+TW.e;c.stroke();c.strokeStyle='#4aa8f5';c.lineWidth=TW.p-3;c.stroke();
+  for(let i=0,D=f.d1-f.d0,n=Math.max(2,Math.round(D/26));i<n;i++){const d=f.d0+((i/n*D-t*55)%D+D)%D;posAt(d,SCR,f.p);const x=SCR.x,y=SCR.y;posAt(Math.max(0,d-4),SCR,f.p);const a=Math.atan2(y-SCR.y,x-SCR.x)+Math.PI,o=((i*7)%3-1)*h*.38;
+    c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-2,o-h*.42);c.quadraticCurveTo(5,o-h*.2,1,o);c.quadraticCurveTo(5,o+h*.2,-2,o+h*.42);c.strokeStyle='#ffffff';c.lineWidth=2.4;c.stroke();c.restore();}
+  c.globalAlpha=1;}
+// Drawn right before the circles.
+function drawUnder(c,t){for(const f of G.floods)if(G.time>=f.start)drawFlood(c,f,t);
+  for(const tw of G.towers){if(tw.type==='flame')drawSpray(c,tw,t);if(tw.inf>G.time-.3&&tw.infR)infernoRing(c,tw.x,tw.y,tw.infR,G.time-tw.inf0,Math.min(1,(tw.inf-G.time+.3)/.15));}
+  for(const f of G.fx){if(f.k==='ring'&&f.vis==='fire'&&!f.inf)fireRing(c,f.x,f.y,f.r,f.t/f.life,(f.x*7+f.y*3)%1);else if(f.k==='beam'&&f.vis!=='holy')sunBeam(c,f,t);else if(f.k==='snow'||f.k==='rain'){const k=f.t/f.life,s=f.k==='snow';c.globalAlpha=Math.min(1,k/.12)*Math.min(1,(1-k)/.25);g.ci(c,f.x,f.y,f.r,s?'rgba(150,205,245,.24)':'rgba(50,95,160,.24)',s?'#7fbfe8':'#4b86c8',1.4);c.globalAlpha=1;}
+    else if(f.k==='stream')waterStream(c,f,t,f.w);}
+  for(const p of G.projs)if(p.vis==='flame')drawProj(c,p);}
+// Frozen: snow piled on the top of the circle with a wavy edge, so its color and number still show (BTD6).
+function snowCap(c,x,y,r){const R0=r+1.3,a=.42,X=Math.cos(a)*R0,Y=-Math.sin(a)*R0;g.ci(c,x,y,r+.9,'rgba(190,230,255,.12)','#7cc4ee',1.5);
+  c.beginPath();c.arc(x,y,R0,Math.PI+a,TAU-a);c.quadraticCurveTo(x+X*.93,y+Y*.28,x+X*.66,y+Y*.72);c.quadraticCurveTo(x+X*.42,y+Y*1.75,x+X*.12,y+Y*1.28);c.quadraticCurveTo(x-X*.2,y+Y*1.75,x-X*.42,y+Y*.98);c.quadraticCurveTo(x-X*.82,y+Y*.12,x-X,y+Y);c.closePath();c.fillStyle='#ffffff';c.fill();c.strokeStyle='#5fb4e6';c.lineWidth=1;c.lineJoin='round';c.stroke();}
+function snowRim(c,rx,ry){g.el(c,0,0,rx+.6,ry+.6,'rgba(190,230,255,.22)','#ffffff',3);g.el(c,0,0,rx+2.4,ry+2.4,null,'#5fb4e6',1);
+  for(let i=0;i<9;i++){const a=i*TAU/9+.3;g.ci(c,Math.cos(a)*rx,Math.sin(a)*ry,ry*(.13+.07*(i%3)),'#ffffff');}}
+function stunStars(c,x,y,r,t,id,n){for(let i=0;i<n;i++){const a=t*4.5+id+i*TAU/n,z=Math.sin(a),s=clamp(r*.36,4.2,9)*(1+.15*z);star(c,x+Math.cos(a)*r*.78,y+z*r*.26,s,s*.46,5,-Math.PI/2+Math.cos(a)*.3,'#ffffff',INK,.9);}}
+function pinNail(c,e){const a=-.95+((e.id*7)%5-2)*.12,k=Math.max(1,e.r/13)*1.15;c.save();c.translate(e.x+Math.cos(a)*e.r*.52,e.y+Math.sin(a)*e.r*.52);c.rotate(a);c.scale(k,k);g.rr(c,0,-1.4,8.4,2.8,.4,'#e2e7ec',INK,.8);g.rr(c,8,-3.4,2.6,6.8,.7,'#7d8794',INK,.8);c.restore();}
+// Weakened by the Alchemist's acid: a green rim that fizzes.
+function acidMark(c,x,y,r,t,id){g.ci(c,x,y,r+1.2,null,'#2c7a12',2.4);g.ci(c,x,y,r+1.2,null,'#7be04a',1.3);
+  for(let i=0;i<4;i++){const k=(t*1.1+i*.27+id*.13)%1,s=(1.5+1.5*(i%2)+.4)*(k<.2?k*5:1-(k-.2)*.35);g.ci(c,x+(i-1.5)*r*.46,y-r*.82-k*7+Math.abs(i-1.5)*r*.12,s,'#a6f07a','#2c7a12',.8);}}
+// The Witch's signs: hot pink line shapes with a white middle (BTD6's Ezili). kind 1 triangle, 2 X
+function hexSign(c,x,y,r,rot,kind){c.save();c.translate(x,y);c.rotate(rot);c.lineCap='round';c.lineJoin='round';
+  for(const [col,w] of [['#7a0a4c',r*.52+1.3],['#ff2fa8',r*.52],['#ffffff',r*.18]]){c.beginPath();if(kind===2){const q=r*.75;c.moveTo(-q,-q);c.lineTo(q,q);c.moveTo(q,-q);c.lineTo(-q,q);}else{for(let i=0;i<3;i++)c.lineTo(Math.cos(i*TAU/3-Math.PI/2)*r,Math.sin(i*TAU/3-Math.PI/2)*r);c.closePath();}
+    c.strokeStyle=col;c.lineWidth=w;c.stroke();}c.restore();}
+// Weather over a Druid's whole range.
+function drawSnow(c,f,k,t){const fa=Math.min(1,k/.12)*Math.min(1,(1-k)/.25),z=.9*(R.ps||1.4);c.globalAlpha=fa*.55;
+  c.lineCap='round';for(let i=0;i<4;i++){const a=t*1.7+i*TAU/4,R1=f.r*(.38+.15*i);g.arcS(c,f.x,f.y,R1,a,a+1.1,'#ffffff',2.6);}   // wind
+  c.globalAlpha=fa;const pos=(i,sp)=>{const o=i>50?.43:0,ax=(i*.7548777+.31+o)%1,ay=(i*.5698403+.17+o*.7)%1,y=((ay+t*sp)%1*2-1)*f.r,x=((ax-t*sp*.35+Math.sin(t*2+i)*.02)%1+1)%1*2*f.r-f.r;return x*x+y*y>f.r*f.r*.88?null:[f.x+x,f.y+y];};
+  for(let i=0;i<30;i++){const P=pos(i+77,1.1);if(!P)continue;g.ln(c,P[0],P[1],P[0]-3*z,P[1]+4.4*z,'#3f8fcf',2.9*z);g.ln(c,P[0],P[1],P[0]-3*z,P[1]+4.4*z,'#ffffff',1.5*z);}   // pellets
+  for(let i=0;i<28;i++){const P=pos(i,.55);if(!P)continue;const s=(2.7+1.9*hrand(i+9))*z,a0=t*1.5+i;for(const [col,w] of [['#3f8fcf',2.6*z],['#ffffff',1.35*z]])for(let j=0;j<3;j++){const a=a0+j*Math.PI/3;g.ln(c,P[0]-Math.cos(a)*s,P[1]-Math.sin(a)*s,P[0]+Math.cos(a)*s,P[1]+Math.sin(a)*s,col,w);}}
+  c.globalAlpha=1;}
+function drawRain(c,f,k,t){const fa=Math.min(1,k/.12)*Math.min(1,(1-k)/.25),z=.9*(R.ps||1.4);c.globalAlpha=fa;c.lineCap='round';
+  for(let i=0;i<12;i++){const q=(t*2.2+hrand(i))%1,w=Math.floor(t*2.2+hrand(i)),a=hrand(i*5+w*3)*TAU,d=Math.sqrt(hrand(i*7+w))*f.r*.9,x=f.x+Math.cos(a)*d,y=f.y+Math.sin(a)*d;c.globalAlpha=fa*(1-q);g.el(c,x,y,(1+5*q)*z,(1+5*q)*z,null,'#2b7fd0',1.6);g.el(c,x,y,(1+5*q)*z,(1+5*q)*z,null,'#e6f6ff',.8);}   // rings where drops land
+  c.globalAlpha=fa;for(let i=0;i<34;i++){const ax=(i*.7548777+.31)%1,ay=(i*.5698403+.17)%1,y=((ay+t*2.1)%1*2-1)*f.r,x=(((ax-t*.5)%1+1)%1*2-1)*f.r;if(x*x+y*y>f.r*f.r*.86)continue;g.ln(c,f.x+x,f.y+y,f.x+x-2.2*z,f.y+y+7*z,'#1c62b8',2.6*z);g.ln(c,f.x+x,f.y+y,f.x+x-2.2*z,f.y+y+7*z,'#a9dcff',1.3*z);}
+  c.globalAlpha=1;}
+// Judgment: a big four-pointed flash of light on the spot, as wide as it hits, with a gold ring opening out to the edge. The pillars were drawn from the side, and the game is seen from above.
+function flash4(c,x,y,r,w,rot,fill,st,lw){c.beginPath();for(let i=0;i<4;i++){const a=rot+i*Math.PI/2,b=a+Math.PI/4;if(!i)c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);const q=[x+Math.cos(b)*r*w,y+Math.sin(b)*r*w],n=a+Math.PI/2;c.quadraticCurveTo(q[0],q[1],x+Math.cos(n)*r,y+Math.sin(n)*r);}c.closePath();c.fillStyle=fill;c.fill();if(st){c.strokeStyle=st;c.lineWidth=lw;c.lineJoin='round';c.stroke();}}
+function drawJudge(c,f,k){const x=f.x,y=f.y,r=f.r,u=Math.min(1,k/.14),v=k<.4?1:1-(k-.4)/.6,e=1-(1-k)*(1-k);
+  c.globalAlpha=Math.min(1,v*1.5);g.ci(c,x,y,r*(.35+.65*e),'rgba(255,224,110,'+(.5*v).toFixed(2)+')','#c97f00',3.2);g.ci(c,x,y,r*(.35+.65*e),null,'#ffd43b',1.9);
+  c.globalAlpha=1;const s=r*1.12*(.4+.6*u)*(.25+.75*v);flash4(c,x,y,s,.2*v+.05,-Math.PI/2,'#ffd43b','#c97f00',1.2);flash4(c,x,y,s*.72,.2*v+.05,-Math.PI/2,'#ffffff');}
+// Consecrated Ground and Sanctuary: a gold patch with a ring of light rolling out over it and little sparkles.
+function holyGround(c,x,y,r,fa,t,big){c.globalAlpha=fa;g.ci(c,x,y,r,big?'rgba(255,212,59,.55)':'rgba(255,212,59,.42)','#c97f00',3);g.ci(c,x,y,r,null,big?'#ffffff':'#ffe27a',1.7);
+  for(let j=0;j<(big?2:1);j++){const q=(t*.7+j*.5)%1;c.globalAlpha=fa*(q<.8?1:(1-q)*5);g.ci(c,x,y,r*q,null,'#e09a00',3.2);g.ci(c,x,y,r*q,null,'#fff6cf',1.9);}
+  for(let i=0,n=big?8:6;i<n;i++){const u=t*.8+i*.37,q=u%1,a=i*2.4+Math.floor(u)*1.3,d=r*(.3+.5*((i*.618+Math.floor(u)*.27)%1));c.globalAlpha=fa;flash4(c,x+Math.cos(a)*d,y+Math.sin(a)*d,r*(big?.2:.17)*Math.sin(q*Math.PI),.24,-Math.PI/2,'#ffffff','#c97f00',.9);}c.globalAlpha=1;}
+// A brew on its way to a tower, then the splash on it.
+function brewFlask(c,x,y,s,rot,col){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);g.rr(c,-1.6,-7.6,3.2,4.2,.5,'#8a5a34',INK,.9);g.ci(c,0,0,4.4,'#8a5a34',INK,1);g.ci(c,0,.5,2.9,col,INK,.6);g.ci(c,-1.1,-.6,.9,'rgba(255,255,255,.85)');c.restore();}
+function drawToss(c,f,k){const z=1.15*(R.ps||1.4),x=lerp(f.x1,f.x2,k),y=lerp(f.y1,f.y2,k);g.el(c,x,y+3,3.4*z,1.4*z,'rgba(0,0,0,.18)');brewFlask(c,x,y-Math.sin(k*Math.PI)*34,z,k*9,f.col);}
+function drawDrops(c,f,k){const z=R.ps||1.4,e=1-(1-k)*(1-k);c.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<9;i++){const h=hrand(i*11+(f.x|0)),a=i*TAU/9+h*.5,d=(6+(9+6*h)*e)*z,s=(2.1-.8*h)*(1-k*.45)*z;
+  c.save();c.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d);c.rotate(a);c.beginPath();c.moveTo(-s*2.3,0);c.quadraticCurveTo(-s*.4,-s*1.1,0,-s);c.arc(0,0,s,-Math.PI/2,Math.PI/2);c.quadraticCurveTo(-s*.4,s*1.1,-s*2.3,0);c.closePath();c.fillStyle=f.col;c.fill();c.strokeStyle=INK;c.lineWidth=.8;c.stroke();c.restore();}c.globalAlpha=1;}
+function blimpAcid(c,e,rx,ry){c.save();c.translate(e.x,e.y);c.rotate(e.ang);g.el(c,0,0,rx+2,ry+2,null,'#2c7a12',3.4);g.el(c,0,0,rx+2,ry+2,null,'#7be04a',2);c.restore();
+  for(let i=0;i<5;i++){const k=(G.time*1.1+i*.21+e.id*.13)%1;g.ci(c,e.x+(i-2)*rx*.3,e.y-ry*.7-k*9,(2.2+1.4*(i%2))*(1-k*.4),'#a6f07a','#2c7a12',.9);}}
+
 /* ---------- recorded instruments: where each note sits in sounds.txt (made by tools/make_sounds.py and tools/enc_sounds.js, see SOUNDS.md) ----------
    ins: name:[sample rate, [[pitch in cents, first slice, samples, loop start (0 = no loop), level]]]; dr: drum name:[first slice, samples, level] at 36 kHz. A slice is 8 bytes = 20 samples.
    Sources: Versilian Studios (VCSL, VSCO 2 CE, Virtuosity Drums), Karoryfer Samples and FreePats, all CC0; steel drum by jlearman, public domain.
@@ -4694,22 +4933,24 @@ const AU={ctx:null,master:null,mus:null,sfxG:null,nb:null,last:{},vol:{music:.5,
   gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+(att||.005));gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gn);gn.connect(dest||this.sfxG);o.start(t);o.stop(t+dur+.02);return o;},
  noise(dur,vol,ft,f,q,dest,t0,f1){const c=this.ctx,t=t0||c.currentTime,s=c.createBufferSource(),fl=c.createBiquadFilter(),gn=c.createGain();s.buffer=this.nb;s.loop=true;fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q||.7;
   gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(gn);gn.connect(dest||this.sfxG);s.start(t,Math.random()*.5);s.stop(t+dur+.02);},
- pop(big){if(big){if(!this.ok('bpop',.08))return;this.tone('sine',130,40,.45,.5);this.noise(.35,.35,'lowpass',900,.7,null,0,200);return;}
+ pop(big){if(big===2){if(!this.ok('bpop2',.12))return;this.tone('sine',105,26,.95,.62);this.noise(.8,.42,'lowpass',650,.7,null,0,90);return;}   // ZOMG and BAD: deeper and twice as long
+  if(big){if(!this.ok('bpop',.08))return;this.tone('sine',130,40,.45,.5);this.noise(.35,.35,'lowpass',900,.7,null,0,200);return;}
   if(!this.ok('pop',.04))return;const f=520+Math.random()*420;this.tone('sine',f,f*.42,.07,.2);this.noise(.03,.09,'bandpass',2200,1.2);},
  shot(v){if(!this.ok('s'+v,.05))return;
   switch(v){
-   case 'dart':case 'sdart2':case 'shuriken':case 'rang':case 'glaive':case 'subdart':case 'subdart2':case 'airdart':this.noise(.06,.05,'highpass',2800,.7,null,0,6000);break;
+   case 'dart':case 'sdart2':case 'sdart3':case 'prang':case 'glord':case 'shuriken':case 'rang':case 'glaive':case 'subdart':case 'subdart2':case 'airdart':this.noise(.06,.05,'highpass',2800,.7,null,0,6000);break;
    case 'bmissile':this.noise(.14,.05,'bandpass',900,.9);this.tone('sine',220,90,.08,.14);break;
    case 'fsm':this.noise(.5,.09,'lowpass',700);this.tone('sawtooth',90,40,.07,.45);break;
    case 'bullet':this.noise(.035,.12,'bandpass',2600,1.4);this.tone('square',180,90,.03,.04);break;
    case 'tack':case 'hottack':this.tone('triangle',1400,900,.03,.05);break;
-   case 'bomb':case 'missile':case 'grenade':this.tone('sine',170,80,.09,.16);break;
+   case 'crush':case 'ultraball':this.tone('sine',120,45,.16,.22);this.noise(.12,.06,'lowpass',700);break;
+   case 'bomb':case 'missile':case 'gmissile':case 'grenade':this.tone('sine',170,80,.09,.16);break;
    case 'glue':case 'potion':this.tone('sine',320,180,.07,.12);break;
    case 'balloon':case 'wbomb':this.tone('sine',300,520,.07,.05);break;
    case 'thorn':this.tone('triangle',900,600,.03,.02);break;
    case 'shell':this.tone('triangle',700,1100,.05,.03);break;
    case 'icicle':this.tone('sine',1900,1250,.05,.03);break;
-   case 'bolt':case 'cryo':this.tone('sine',900,1500,.08,.06);break;
+   case 'bolt':case 'cryo':case 'impale':this.tone('sine',900,1500,.08,.06);break;
    case 'holy':this.tone('sine',1200,1800,.06,.05);this.tone('triangle',1800,2400,.03,.04);break;
    case 'hex':this.tone('triangle',520,260,.06,.05);break;
    case 'fireball':this.noise(.12,.08,'lowpass',1200);break;
@@ -5459,6 +5700,24 @@ PF.set({});
 // Keep lines short: the tower, the upgrade and the numbers. Words only where a number can't say it.
 // Older entries were rebuilt from the saved source of each version (v1 to v4.9.3).
 const NOTES=[
+ {v:"v5 beta 32",t:"New explosions and effects (beta)",s:[
+  ["Explosions",["Every blast is a white puff on a yellow star that breaks up fast, so you can see the circles under it. It was a flat orange disc","Smaller blasts, about BTD6's size: Bomb 28% narrower, Heavy Bombs, RPG, mortar and howitzer about 14%, rocket pods 13%, truck rockets and M203 27%, tank shells 19%, Fireball 17%","To make up for it, the Bomb fires every 1.5s (was 1.6) and the RPG every 2s (was 2.2). Missile Launcher: 37% faster (was 43%)"]],
+  ["Easier to read",["Fire, beams and water go under the circles, so the numbers always show","9s and blimps blink when they're hit. Under fast fire they used to stay white","Frozen circles get a cap of snow, stunned ones get stars and pinned ones get a nail"]],
+  ["Effects",["Blimps go off with a blast when they pop, like in BTD6. ZOMGs and BADs get a bigger one with a deeper boom","Flamethrower: a real stream of flames, in each upgrade's colors","Tack: Ring of Fire is a ring of flames, and Inferno Ring is a bigger one in deep red","Super: he throws the darts he holds, and the beams of Sun Stick and Supernova show up on light maps","Water: the streams look like water and are as wide as what they hit, and Tsunami Balloon's flood looks like a flood","Druid: you can see the snow of his blizzard and the rain of his storm over his whole range","Alchemist: a flask flies to the tower he brews for, and weakened circles fizz green","Witch: cursed circles get a pink triangle, and doomed ones an X","Cleric: the holy light shows up on light maps, and Judgment is a flash as wide as it hits","RPG: the truck fires the same rockets he does","Ice, acid, glue and shrink potions splash in the style of the new explosions"]],
+  ["Fixed",["Sub: Airburst Darts and Ballistic Missile no longer make shots, effects and cash text flicker","Engineer: the Tank fires its own shells instead of the Druid's"]]]},
+ {v:"v5 beta 31",t:"Ten more tier 5s (beta)",s:[
+  ["Tier 5s",["Dart, Boomerang, Bomb, Ice and Glue get a fifth upgrade on both paths, at BTD6's prices. 10 of the 26 towers have theirs now","Same rules as before: one of each at a time, about 30,000 XP each once v5 is out, and every crosspath has its own look"]],
+  ["Dart",["Ultra-Juggernaut ($15,000): a giant ball that hits 210 circles and pops 5 layers, 13 off 9s. It breaks into 6 spiked balls halfway and 6 more at the end","Seeker Storm ($21,500): 10 darts at once that chase circles across the whole map. 3 layers each, 6 off blimps, and they pop every type"]],
+  ["Boomerang",["M.O.A.R. Glaives is the new tier 4 ($2,000, was Glaive Lord at $4,500): throws 80% faster, glaives jump farther, and double damage to 9s. Nothing circles him yet","Glaive Lord moved to tier 5 ($32,500): three glaives circle him, thrown ones pop 6 layers, bounce across the whole map and make blimps bleed 110 a second for 10 seconds","Mega Rang: no more Track Sweeper. Its damage went into his throws: 3 layers each, 10 off blimps","Perma Charge ($35,000): 40 boomerangs a second, 5 layers each, 8 off blimps"]],
+  ["Bomb",["Circle Crush ($55,000): huge blasts that pop 24 layers of any type, stun for 2 seconds and shove everything back, blimps too","MOAB Eliminator ($26,000): 120 damage to blimps, and a 4,500 damage missile every 10 seconds"]],
+  ["Ice",["The Cold path is now Brittle, after BTD6. Arctic Wind and Flash Freeze are gone","Ice Shards ($1,500): frozen circles burst into 3 shards. He sees and freezes camo and lead, and takes off camo and regrow","Embrittlement ($2,300): what he freezes turns brittle for 2 seconds, blimps too. Every hit does 1 more, and anything pops lead","Super Brittle ($28,000): 4 more damage from every hit, for 3 seconds","The Shards path is now Cryo: Cryo Cannon at tier 3 ($1,900), Icicles at tier 4 ($2,750) and Icicle Impale at tier 5 ($30,000), 54 damage to blimps and it freezes them almost still"]],
+  ["Glue",["The Circle Solver ($22,500): 2 big splats 4 times as fast that melt 10 layers a second, 54 a second off blimps","The Spread path is BTD6's MOAB glue now, and its glue is pink. Glue Rain is gone, and Glue Splatter's 8 circles are part of MOAB Glue","MOAB Glue ($3,600): sticks to blimps and slows them 38%","Relentless Glue ($4,000): popping a glued circle stuns up to 6 around it","Super Glue ($24,000): stops circles completely, MOABs and DDTs for 5 seconds"]],
+  ["Weaker tier 4s",["Like last time, these come down a bit now that there's a tier 5 after them","Seeker Volley: 5% slower. MOAB Wrecker: 29 to blimps (was 35)"]],
+  ["Looks",["Glue and ice splats are see-through, so the circles under them still show"]],
+  ["Phones",["Upright, a round's message no longer gets cut off next to three or four ability buttons"]]]},
+ {v:"v5 beta 30",t:"Fullscreen in one click (beta)",s:[
+  ["Settings",["Fullscreen is now a check instead of a button. It always shows what the screen is doing, also after F11"]],
+  ["Windows version",["Fullscreen switches with one click. Most of the time it took two"]]]},
  {v:"v5 beta 29",t:"A folding animation (beta)",s:[
   ["iPhone Duo",["Open or close the phone in the middle of a round and everything slides into place: the map grows or shrinks, and the buttons glide to their new spots. The round keeps going, and touching anything skips it","It's off when your phone's Reduce Motion setting is on"]]]},
  {v:"v5 beta 28",t:"Play upright, and free play like BTD6 (beta)",s:[
@@ -5986,6 +6245,7 @@ const KB={
 };
 const kh=a=>'';   // key hint badges were taken off the game screen in v5 (Parker): hotkeys still work and are listed in Settings > Controls
 const PCM=matchMedia('(hover:hover) and (pointer:fine)');   // a mouse (or trackpad) that can hover
+const FSM=matchMedia('(display-mode: fullscreen)');   // full screen by any route, the browser's F11 included
 function pcText(s){   // mouse players read "click", not "tap"
  if(!s||!UI.mouse())return s;
  return s.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click');}
@@ -6036,7 +6296,7 @@ const IC={
 };
 const TGN=['First','Last','Strong','Close','Submerge'];   // Submerge: Subs with Submerge and Support only
 const ABWHY={round:'Only works during a round',used:'Used up for this round',debt:'Pay back the last Loan first'};   // Loan and Stick-Nomics
-const ABN={sweep:['Sweeper','rang',[0,4]],wreck:['Wrecker','bomb',[0,4]],flashfreeze:['Freeze','ice',[0,4]],gluerain:['Glue Rain','glue',[0,4]],sabotage:['Sabotage','ninja',[0,4]],phoenix:['Phoenix','wizard',[0,4]],
+const ABN={wreck:['Wrecker','bomb',[0,4]],elim:['Eliminator','bomb',[0,5]],sabotage:['Sabotage','ninja',[0,4]],phoenix:['Phoenix','wizard',[0,4]],
  magdump:['Mag Dump','m16',[0,4]],nailstorm:['Nail Storm','eng',[0,4]],midas:['Midas','alch',[0,4]],cta:['Call to Arms','village',[0,4]],loan:['Loan','farm',[0,4]],nomics:['Stick-Nomics','farm',[0,5]],grandsab:['Grand Sabotage','ninja',[0,5]],lavaphx:['Lava Phoenix','wizard',[0,5]],annihilate:['Annihilate','super',[0,4]]};
 // long names may break here on a phone's narrow side panel (soft hyphens), where the word Stickman is left out too
 const SHY={rang:'Boom\u00aderang',photo:'Photo\u00adgrapher',flame:'Flame\u00adthrower',alch:'Alche\u00admist',bee:'Bee\u00adkeeper',magi:'Magi\u00adcian',eng:'Engi\u00adneer'};
@@ -6067,7 +6327,7 @@ const UI={abOff:false,dgT:0,sel:null,placing:null,ghost:null,ptr:null,cards:{},i
   $('abT').onclick=()=>{AU.resume();AU.sfx('click');this.abHide(!this.abOff);};
   $('scr').addEventListener('click',e=>this.act(e));$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!this.modalLock)this.closeModal();else this.act(e);});
   $('modal').addEventListener('input',e=>this.setInput(e));$('modal').addEventListener('change',e=>this.setInput(e));
-  for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>this.fsLabel());
+  for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>this.fsLabel());if(FSM.addEventListener)FSM.addEventListener('change',()=>this.fsLabel());
   document.addEventListener('keydown',e=>this.key(e));
   document.addEventListener('pointerdown',e=>{if(e.pointerType)this.ptrType=e.pointerType;},true);   // the last thing used: mouse, touch or pen
   if(PCM.addEventListener)PCM.addEventListener('change',()=>{this.kbClass();this.fitPanel();});
@@ -6223,10 +6483,10 @@ const UI={abOff:false,dgT:0,sel:null,placing:null,ghost:null,ptr:null,cards:{},i
   <label class="sl"><span>Effects</span><input type="range" min="0" max="100" value="${Math.round(SV.s.sfx*100)}" data-s="sfx" aria-label="Effects volume"></label>
   <label class="sl"><span>UI size</span><input type="range" min="70" max="200" step="5" value="${Math.round(UI.uiScale()*100)}" data-s="ui" aria-label="UI size"></label>
   <label class="tgl"><input type="checkbox" data-s="uiauto"${SV.s.ui?'':' checked'}><span><b>Auto UI size</b><small>Picks a size that fits your screen. Move the slider to choose your own.</small></span></label>
+  ${this.fsAvail()?`<label class="tgl"><input type="checkbox" data-s="fs"${this.fsOn()?' checked':''}><span><b>Fullscreen</b><small>${PCM.matches?'F11 turns it on and off too.':'Hides everything around the game.'}</small></span></label>`:''}
   <label class="tgl"><input type="checkbox" data-s="smooth"${SV.s.smooth!==false?' checked':''}><span><b>Smooth mode</b><small>If the game starts lagging, it lowers the screen resolution a little to keep things smooth.</small></span></label>
   <label class="tgl"><input type="checkbox" data-s="auto"${SV.s.auto?' checked':''}><span><b>Auto-start rounds</b><small>The next round starts by itself.</small></span></label>
   <label class="tgl"><input type="checkbox" data-s="dev"${SV.s.dev?' checked':''}><span><b>Dev mode</b><small>Unlocks every tower and upgrade. You earn no XP or medals while it's on, and your real progress is still there when you turn it off.</small></span></label>
-  ${this.fsAvail()?`<button class="btn" data-a="fs">${this.fsOn()?'Exit fullscreen':'Fullscreen'}</button>`:''}
   ${PCM.matches?`<div class="sl seg"><span>Cursor size</span><div role="radiogroup" aria-label="Cursor size">${CUR.names.map((n,i)=>`<button role="radio" aria-checked="${(SV.s.cur|0)===i}" class="${(SV.s.cur|0)===i?'on':''}" data-a="cur" data-k="${i}">${n}</button>`).join('')}</div></div>
   <button class="btn" data-a="controls" data-k="${back||''}">Controls<small>Hotkeys, key hints</small></button>`:''}
   <button class="btn" data-a="notes" data-k="${back||''}">Patch Notes<small>${VER}</small></button>
@@ -6271,15 +6531,20 @@ const UI={abOff:false,dgT:0,sel:null,placing:null,ghost:null,ptr:null,cards:{},i
    else moff=moff.filter(x=>x!==k);}   // checking a song in a style that's off turns the style on
   if(!AU.SONGS.some(x=>AU.inPool(x,moff,soff))){el.checked=!el.checked;this.toast('Keep at least one song on. The Music slider mutes it.');return;}
   SV.s.moff=moff;SV.s.soff=soff;AU.stylesChanged();this.musicMarks();clearTimeout(this.svT);this.svT=setTimeout(()=>SV.saveSettings(),400);},
- fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement);},
+ // Fullscreen: a check in Settings (Parker, Dec 22: "make the fullscreen button in settings a toggle check"). It always shows what the screen
+ // really is, also after F11 or Esc. The PC app puts its own window's full screen in place of these (desktop/extras.js).
+ fsKey(){return !(document.fullscreenElement||document.webkitFullscreenElement)&&FSM.matches;},   // the browser's own F11, which a page can see but not end
+ fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement)||this.fsKey();},
  fsAvail(){return !!(document.fullscreenEnabled||document.webkitFullscreenEnabled);},
- toggleFS(){const d=document,el=d.documentElement,no=()=>this.toast("Fullscreen isn't allowed here");
-  try{if(this.fsOn()){const ex=d.exitFullscreen||d.webkitExitFullscreen,r=ex&&ex.call(d);if(r&&r.catch)r.catch(()=>{});}
+ toggleFS(){const d=document,el=d.documentElement,no=()=>{this.toast("Fullscreen isn't allowed here");this.fsLabel();};
+  if(this.fsKey()){this.toast('Press F11 to leave fullscreen');this.fsLabel();return;}
+  try{if(this.fsOn()){const ex=d.exitFullscreen||d.webkitExitFullscreen,r=ex&&ex.call(d);if(r&&r.catch)r.catch(()=>this.fsLabel());}
    else{const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return no();const r=rq.call(el);if(r&&r.catch)r.catch(no);}}catch(err){no();}},
- fsLabel(){const b=$('modal')&&$('modal').querySelector('[data-a=fs]');if(b)b.textContent=this.fsOn()?'Exit fullscreen':'Fullscreen';},
+ fsLabel(){const b=$('modal')&&$('modal').querySelector('[data-s=fs]');if(b)b.checked=this.fsOn();},
  setInput(e){const el=e.target;
   if(el.dataset&&(el.dataset.ms||el.dataset.msong)){if(e.type==='change')this.musicPick(el);return;}
   const k=el.dataset&&el.dataset.s;if(!k)return;
+  if(k==='fs'){if(e.type==='change'&&el.checked!==this.fsOn())this.toggleFS();return;}   // not a saved setting: it's whatever the screen is now
   if(k==='ui'){SV.s.ui=el.value/100;this.applyScale();const a=$('modal').querySelector('[data-s=uiauto]');if(a)a.checked=false;}
   else if(k==='uiauto'){SV.s.ui=el.checked?0:this.uiScale();this.applyScale();const r=$('modal').querySelector('[data-s=ui]');if(r)r.value=Math.round(this.uiScale()*100);}
   else if(el.type==='range'){SV.s[k]=el.value/100;AU.resume();AU.setVol(SV.s.music,SV.s.sfx);}
@@ -6341,7 +6606,6 @@ const UI={abOff:false,dgT:0,sel:null,placing:null,ghost:null,ptr:null,cards:{},i
    case 'usel':AU.sfx('click');this.showTowerDetail(d.k,+d.p,+d.t);break;
    case 'tlist':this.showTowerList();break;
    case 'unl':if(PF.unlockUp(d.k,+d.p)){AU.sfx('upgrade');const t=PF.d.unl[d.k][+d.p];this.showTowerDetail(d.k,+d.p,Math.min(topTier(d.k,+d.p),t+1));if(this.sel)this.renderUpg();}break;
-   case 'fs':this.toggleFS();break;
    case 'music':this.showMusic(d.k);break;
    case 'mskip':AU.resume();AU.skip();break;
    case 'mpause':{if(AU.vol.music<=0){this.toast('Turn the Music slider up to hear it');break;}const cold=this.npCold;this.npCold=false;if(AU.paused)AU.playMusic();else if(!cold)AU.pauseMusic();this.npDraw();break;}   // the pause button on the song bar. cold: this same press started the sound, so it already did its one thing
@@ -6698,7 +6962,7 @@ const UI={abOff:false,dgT:0,sel:null,placing:null,ghost:null,ptr:null,cards:{},i
  // The number keys still fire abilities while they're hidden.
  abHide(off){this.abOff=off;$('abw').classList.toggle('off',off);const b=$('abT'),t=off?'Show abilities':'Hide abilities';b.setAttribute('aria-label',t);b.setAttribute('aria-expanded',!off);b.dataset.tip=t;this.abMsg();},
  barFit(){const u=$('app').querySelector('.ubar');u.classList.remove('t1','t2');for(const c of ['t1','t2'])if(u.scrollWidth>u.clientWidth)u.classList.add(c);},   // upright, a lot of cash late in the game: the word Round goes first, then the numbers get smaller
- stripFit(){const n=$('abil').childElementCount,sp=$('app').querySelector('.ustrip');sp.classList.toggle('hasab',!!n);sp.classList.toggle('full',!!n&&$('abil').scrollWidth>sp.clientWidth-10*16*this.uiScale());this.msgFit();},   // upright: the ability buttons share the row under the map with the words. full: too many to share it
+ stripFit(){const n=$('abil').childElementCount,sp=$('app').querySelector('.ustrip');sp.classList.toggle('hasab',!!n);sp.classList.toggle('full',!!n&&$('abil').scrollWidth>sp.clientWidth-13*16*this.uiScale());this.msgFit();},   // upright: the ability buttons share the row under the map with the words. full: too many to share it
  abMsg(){const h=$('abil').offsetHeight;$('msg').style.bottom=(h?h+14:10)+'px';},
  // v5 beta 22 (Parker: "Buttons move aside"): the arrow and Sandbox's Send circles slide along the edge of the map when a tower is
  // under them, so it can be seen and tapped. (Pause sits in the side panel, off the map.) [what moves, the button that must be clear, which way along the edge, which way up/down]
@@ -6870,16 +7134,17 @@ function fxPaint(root,c,a0){
   const PC = window.stickPC, S = window.__st; if (!PC || !S) return;
   const UI = S.UI, $ = i => document.getElementById(i), info = PC.info();
   // Full screen is the window's, not the page's: Esc stays the game's own key, and F11 and the check in Settings always agree.
-  let fs = !!info.fs;
-  UI.fsKey = () => false; UI.fsOn = () => fs; UI.fsAvail = () => true; UI.toggleFS = () => PC.setFS(!fs);
-  PC.onFS(v => { fs = !!v; UI.fsLabel(); });
+  // Always ask the window (PC.info().fs) and never go by the value that comes with onFS: on Windows, Electron says "entered" or "left"
+  // before it switches, so app 1.1.0 sends the old state. Believing that made every switch take two clicks (Parker, Dec 22).
+  UI.fsKey = () => false; UI.fsOn = () => !!PC.info().fs; UI.fsAvail = () => true; UI.toggleFS = () => PC.setFS(!UI.fsOn());
+  PC.onFS(() => UI.fsLabel()); addEventListener('resize', () => UI.fsLabel());
   // The whole game scales with the window (Parker, Dec 22: "the ui should scale with it"). The game sizes itself up from 1180x700;
   // below that, the page is zoomed out, so everything keeps the same arrangement and just gets smaller, down to the smallest window.
   const W = 1180, H = 700;
   const fit = () => { const z = PC.zoom(), w = innerWidth * z, h = innerHeight * z, n = Math.min(1, w / W, h / H); if (Math.abs(n - z) > .004) PC.setZoom(n); };
   addEventListener('resize', fit); fit();
-  // Main menu: Exit, and a button when a newer version came in after the game was already open.
-  let upd = info.update || '';
+  // Main menu: Exit, a button when a newer version came in after the game was already open, and one when there's a newer app to download.
+  let upd = info.update || '', napp = !!info.newApp;
   const css = document.createElement('style'); css.textContent = '.mupd{position:absolute;left:50%;bottom:5.6rem;transform:translateX(-50%);white-space:nowrap}@media (orientation:portrait){.mupd{bottom:10rem}}'; document.head.appendChild(css);
   const add = () => {
     const mm = document.querySelector('#scr .mm'); if (!mm || UI.inGame) return;
@@ -6888,13 +7153,13 @@ function fxPaint(root,c,a0){
       const b = document.createElement('button'); b.className = 'btn mb'; b.dataset.pc = 'exit';
       b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 4H6v16h8M10 12h10.5M16.5 7.5 21 12l-4.500 4.500"/></svg><span>Exit</span>'; r.appendChild(b);
     }
-    let u = mm.querySelector('[data-pc=upd]');
-    if (upd && !u) { u = document.createElement('button'); u.className = 'btn pri mupd'; u.dataset.pc = 'upd'; mm.appendChild(u); }
-    if (u) u.textContent = 'Open ' + upd;
+    const kind = upd ? 'upd' : napp ? 'app' : ''; let u = mm.querySelector('.mupd');
+    if (kind && !u) { u = document.createElement('button'); u.className = 'btn pri mupd'; mm.appendChild(u); }
+    if (u) { u.dataset.pc = kind; u.textContent = upd ? 'Open ' + upd : 'Get the new Stick TD app'; }
   };
   const show = UI.showMenu; UI.showMenu = function () { show.apply(this, arguments); add(); };
-  PC.onUpdate(v => { upd = String(v); add(); });
-  $('scr').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; S.AU.resume(); S.AU.sfx('click'); if (b.dataset.pc === 'exit') PC.exit(); else { b.disabled = true; PC.openUpdate(); } });
+  PC.onUpdate(v => { upd = String(v); add(); }); if (PC.onNewApp) PC.onNewApp(v => { napp = !!v; add(); });
+  $('scr').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; S.AU.resume(); S.AU.sfx('click'); if (b.dataset.pc === 'exit') PC.exit(); else if (b.dataset.pc === 'app') PC.getApp(); else { b.disabled = true; PC.openUpdate(); } });
   add();
   // Tests ask this whether everything above found what it needs.
   window.__pc = { ok: ['showMenu', 'fsLabel', 'toggleFS', 'fsOn', 'fsAvail', 'fsKey', 'applyScale'].every(k => typeof UI[k] === 'function') && !!S.SV && !!S.AU, info };
