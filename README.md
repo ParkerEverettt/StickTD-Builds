@@ -15,7 +15,7 @@ Windows may say that it doesn't know the publisher: choose **More info**, then *
 - **Moved the folder?** Open **Stick TD** from its new place once, and the shortcut follows.
 - **Want it gone?** Delete the folder and the shortcut. Your save stays on your PC in case you come back.
 
-The newest version is **v5 beta 38**.
+The newest version is **v6.0**.
 
 - `app/`: the Windows app
 - `game/`: the game file that the app downloads when there's a new version
