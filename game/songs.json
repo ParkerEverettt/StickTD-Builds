@@ -1,0 +1,302 @@
+{
+ "songs/banana-breeze.flac": {
+  "size": 6651014,
+  "sha512": "Mx/Vd1V5jfTJml9fgpQc/j36HAFNNhYG9It3rRYC7YGPSNRUlPOowUnvESKH2TyUruY/ffZO+v8849QzI8643g==",
+  "mp3": "v1yUwfx1beed8koQ7DR/RCZWoIEDSLJlNh8hPbBbUD2qoP6CMOZJzm+t1m5Z86v8eP2ghJjNWf9InXw0WpAQ7Q=="
+ },
+ "songs/bubble-bath.flac": {
+  "size": 6410318,
+  "sha512": "BXHWt28ZezNFMYVOh/P1yPH6I03dmlJTdXAIBI43fhfL3EFEvLwwHdQ9Xw5WYkxMNnOR2i4IAznsYAPGJZUpPQ==",
+  "mp3": "boRpTFPGBTo98iBihDaYonlWUMUmgDubMeRjAYcpf7yFARcHbXulcrzPhln2q/MgLN3Uz3N7VpZdEg176DNM3w=="
+ },
+ "songs/ceramic-shuffle.flac": {
+  "size": 12216765,
+  "sha512": "zOxaG5cbF/n80fOOZYyvq3GR47Fvkaa517Ce6ypo70Qd5e6gPn7M2rsA2slyFAUwzL62gLT5AVtMkzRMV5C37w==",
+  "mp3": "3v95uIMmjBAwBeV64dh53TFMFULeAYwnOpD/A6w3TOQf91V9nuoJchiU37kZ3dm65Kg3OnFeHJ3UuySAd+AT6g=="
+ },
+ "songs/checkerboard.flac": {
+  "size": 12034435,
+  "sha512": "0Dn2rNvB3R4D4ESgC7VubEp0tJqBu5dDExBK+6SuoguZ3ekZ4aGLU2lVqZ4BklODbQmhq8AImXe95i88Yv1jNg==",
+  "mp3": "2GOXrQpgN4LMRz8B3s7aaHX0GbMsTM1RYy9anVSPNnCZcRSrX5s/QJeLrz4HbVOuM+ukgyMVI1LTVmKVjqt2hw=="
+ },
+ "songs/class-clown.flac": {
+  "size": 12845883,
+  "sha512": "rtjqvLieH80hrNCKOaI2WMuRBcmIEo7/H7aa7EnnOZX6ZqHkv5EVokVs1DC2zy2BiZNvpC2EbShFGGH/bE6WjA==",
+  "mp3": "qYpHmRYVOHlDsIKOmCTwPebdOnbgmoqJN987j7aFonRqAgd9haCTSedSACQ1mqC3SYffCLq+B4iH596zKnCCOw=="
+ },
+ "songs/cloud-nap.flac": {
+  "size": 8013755,
+  "sha512": "w+vhE9tMoAlJ23pMTkbazDX277YoQrYhjzRRGLiGo7sEXBycAueXMoLU/wh6jl+A9j0qpFGAHM1oRp/fWGIeVQ==",
+  "mp3": "Cht1yCGzaKWCgjCTNNx+oRzD6q5DJfFxgQdZYEh4jHEcTS1N+AjET5RaMEOoLbVdE0VpNHxQOBo6R6YHxcITkg=="
+ },
+ "songs/coconut-express.flac": {
+  "size": 10157450,
+  "sha512": "u0PYIbSfs/N/eWlc9sMhxAoxjsI6drpWxwfHgazOIbjaFLQv8UzreEySY5aBoVmWLjTo1+yvBfQnbB5Sqwn0Lg==",
+  "mp3": "AJ4Nboxil36AFyg+jRuhP4gTGGF9n3mN64VmgnXiguoILrjLYfUodE5n+TrIhHz8GXVrjGhwzOuaOh/Um4aHbw=="
+ },
+ "songs/coral-cafe.flac": {
+  "size": 8540994,
+  "sha512": "pcvpAYaQ24I/J4Tx3o2pTSHByg2VDNZNQZQC4zNNZ8ce8xbCMZ+om1qLcnQaJ8Z7pTEFAMtX7Csk/M22u4TfbQ==",
+  "mp3": "ZTU2V7Sj6tXMOgbxABGcVseBk4VbwkUMp1oeRMMAP+ZMsYOlcRHd089jx/7yn/o9VNQ9uArgcCis2yNpYwQdOw=="
+ },
+ "songs/dart-dash.flac": {
+  "size": 5626130,
+  "sha512": "zXHzRB4VW/ePAp0jqxD9OHoKZbvQ6hqjl46ScJcC6tCw23PTOh/7YKp7Tj46siFtCSZj28XRSV6a191G44iVBQ==",
+  "mp3": "2H5UT0GfU83QQcIJoGXBtHFzJsUtPMBZ+7E4ke8iweEx4oc/MSrlOuR43O7zZndzDA1V9u3f4xwp53W+KC1TgA=="
+ },
+ "songs/daydream.flac": {
+  "size": 5303021,
+  "sha512": "IUExSUYCUmyTwfiPNIUwI9YROjPEH4xRuzof9vrqZQw17D6eitNszmLg10P674hOYbNzieylf0eKlqjkv+aoBg==",
+  "mp3": "lxKm+AC/y2/GjibdA+WHWrOMwHBm+Bndjvh0yT8RwFYCsl6n5s4vT4TJScHYxS7S1JB35neZP0GV0SGjlV/Wmw=="
+ },
+ "songs/detention.flac": {
+  "size": 13125894,
+  "sha512": "diECHJ6/YWD0rWrtGVYSjWCKsxbJhKb0Bin9BYu5V+LKhmVjs/a5T/ibSrHE29T9ctQx/Yic9E8ev8Di1A1ZEw==",
+  "mp3": "KIjbT0GmtijSGmg8EfNgST0okr/1M/j8sRvzNXk3veeqF/Y4E/32Ioc5sZZbAtAQzj9N94ft9ceoh54YufY3xg=="
+ },
+ "songs/easy-popping.flac": {
+  "size": 10242339,
+  "sha512": "gxKlJbaPoOOPsm6XZ4AfuqmatAT0FPsaZ1W/aNDL/EiVRWGD8NNfMZU+Z5dbvgphTMDLt0Aa5JcZ/2oCmjJVDQ==",
+  "mp3": "6IE+TyblENxUkp5ybFYptz/gwZyISwrzZe8zvbN07YKdohCGdFqDFgPXJaFMVvFL1f2iVvM61uhAC2wPnJhuYA=="
+ },
+ "songs/fireflies.flac": {
+  "size": 5297972,
+  "sha512": "yzfwUidMZHPC204lKlJGo6nL5GCantOmLUQJdArYJ7/na4XGzAWjsmArj5XGwfNaCCgm/1nQvyTWLbYwGskFnw==",
+  "mp3": "WB3XmooALkgLGFRa1hWQzklm0th/wSXTb6GQijsiAoNLOJ9maq6HFpqg4xzped6YauKIf2sruG3FDIzlVT/v7g=="
+ },
+ "songs/flip-flops.flac": {
+  "size": 12430724,
+  "sha512": "PFeOfyrG+duRMIvBr5b0bIB9y+Y6JoUZRW44ColwkP9r8MPiGMq5HdpzX1qUyOuT9BNrFf/oGcYlSmF2Lw5gdw==",
+  "mp3": "NYbAm8KJuN45KVoMJ1NRKwgmrBPpUL22k/CkSqFSp0oL3LDp7OJVJcN2d5kx8Xjh3vxuoQSm1AB08krZTCUHNg=="
+ },
+ "songs/half-pipe.flac": {
+  "size": 12271425,
+  "sha512": "wGAMENmUWF6PUR9JlPKJLHzwnV4lrCpNo2etcU7MWaTSJw8IwF+fIXhI8+v5RcN+gXQrpqDeYAQI4Xndno1+kw==",
+  "mp3": "IVSfpdNGNaq3Wc3cyT6o4PGZosijxdBz9MsO2kXjOqJ5tcaZYq03cMRTwKg+oDzGiYCObYNGk11TvQwGvIfqUg=="
+ },
+ "songs/hammock.flac": {
+  "size": 14679849,
+  "sha512": "VqkeUMXvF/ZvhV423dQHPd7SceTD5N/GMuxVL8kIqljzr90K8WtLWJtTtGCllDw/eLvyn/ryogRFlygMdk1aNA==",
+  "mp3": "lPIiuPk2asck9NNvF+rQ/lo5gu1bpQlBUp4uQuTJEckPJQql9sRtCh04ITZ8C/Yf175X31J5uPEulLrShr5AdA=="
+ },
+ "songs/homework.flac": {
+  "size": 4599966,
+  "sha512": "C53nqjB4lFx6qSR58DR0q3zZCB2JN7zCWmYPpd4nzub07CCzpIO2F6HBX6VxoMDhVv+PprP6GODy4Pix2he66A==",
+  "mp3": "bhBXx79zKiwPRG+7dHFcyMJcSt5HJMT87k076S1r3zssfosn61HJVJuCDV1Dx3CqlFiKwmx0Xk78ulNOSgmgRg=="
+ },
+ "songs/hot-cocoa.flac": {
+  "size": 5409917,
+  "sha512": "KMm261qnqusek3bdeSV1Tz2vHMuC057kfw24iFqkKD9ug6BPZ+rV/aTmoHpxiQeZG/eR/DdxOTtTgaMCvw8SDQ==",
+  "mp3": "J0IT4eNQ6ZA8OEYJc+pnP9KuUbVKh2W7Dgu5BlBySw8VNPH0Fv34sYzAjv9NpsPxl2K5E7CK1QUwx7htpObf0g=="
+ },
+ "songs/hot-rod.flac": {
+  "size": 12520771,
+  "sha512": "iqpZtIz30sYUB6WRwo1mZxNp39GdYfZEfoQUfXJlJur0aWx8tGA0x7oeUHhguJBC7I0PP12h/pQUzOeoBE16PA==",
+  "mp3": "hynoYSZxEkdwUU7qz0oQ1IBQnZd6WF4gJY/hwn+ncBqXmmsk7tWDOo0Oh0zEQXWhgHSo1BJRB/dyNmyRq91LWQ=="
+ },
+ "songs/island-hop.flac": {
+  "size": 8762574,
+  "sha512": "kpby8MfCXTykBUVdG4UAX3p4WWoNlH56hFJzG3e5114sEsvmQ0Lja+JnmeqKSXriqbxhIFCufuB5RsGIaeXKLQ==",
+  "mp3": "8YF5Ae6FK2H6+vcbqA0JlHrdT42qxsGxEuRxfC+xGuIShf9MlyVw46zEzjjOlXs5gGbKYws3cXmxkPTc2fzYBA=="
+ },
+ "songs/jungle-gym.flac": {
+  "size": 8166574,
+  "sha512": "O6Kl/f3lqw3MTCcgn22SYSdbc5bNtWLYLVbQnsexc8qMb4t8lN7IkbPZ13Bv/TpdlA0EW7VPrT5rqtybJtm2CQ==",
+  "mp3": "gr2q0LkRvaS9I0IXEv4kS2ulvoXBGC/wHzzvAUIA15xrt44gRUfDWnqpcq/uB+fMB+YgSrvGcRVPrNYztUIQ4Q=="
+ },
+ "songs/last-train.flac": {
+  "size": 5099088,
+  "sha512": "UtYA/lHlivLEvuV6deZVC6ReciarizWxfPMzKQHiHhHtlTv/EEIk3yH3PlpTa4sqLxRzv4aHWbGWETDlftGiHg==",
+  "mp3": "YHZLbXc4y7z8DCFpxs45BpC9AJz1fvsL348HGZrjLo30BUQxjMc15pBQDTtaNDy22k6AAdnRWt8cZentGrPfLQ=="
+ },
+ "songs/late-pop.flac": {
+  "size": 4517428,
+  "sha512": "HFuwDcXT18HeXqrkjuMuaNML61b8UC8uaYyBE7zIC2HYDpOzSrTQSWvBcxhBPzC8/Q7DmgJfyiMHc5M/t6NRlw==",
+  "mp3": "XJoGPxHzTgQ4kIr+bEvEjZehuwIEp75gaouLvXBo4ZjijvHxvXODx3il/LLJawaIKHLBRRhjXAd4lJk7A0peUw=="
+ },
+ "songs/lazy-river.flac": {
+  "size": 7970659,
+  "sha512": "k6FABKryViMNobZpn/EYQ3+pQLnguSnojsL+nAERj6xW8NEMsMztkguT17zVrkaltPRO1CAUBxwSkApY19apkQ==",
+  "mp3": "aJ8IzA8eFbIh+79hKoickjdRvwoaWlxMtS0TmFWrDhHNXBcd/evlw7XD1ROs5S9LxiBvCIWWvcarO5280rOikg=="
+ },
+ "songs/low-battery.flac": {
+  "size": 6462679,
+  "sha512": "lVt+kTetc4EBO7N7BBSN+s0Slprjx58Upir1OrJpEJ+INyHhi1HS0CggI0hmubAJWqarN9jBPq2vmW67C+sc9g==",
+  "mp3": "BWkXkLtRvd2L80YvRdOsI20GP6lBVsX9R1UCABx2nAkUidtYQ5V3Q5sZ365KEUJei/O9xGIxG4vSU/aHjQ7Reg=="
+ },
+ "songs/low-tide.flac": {
+  "size": 8566172,
+  "sha512": "9tX2E3Ir/ieUDmliLh0n/zVGyg3oWnAv+wWBNkw1nRcUUgn1RdSeIVIw/tZBwmcE8rTj0tVjTFJh+/HoTQXEmQ==",
+  "mp3": "2I2abQYVSEbQEN+CaTS8J0HJG2m8HqmK83jK45+lXzUPQw+35k2fQOLGIHc9TroinP3U/9ZcJTcfNLl7kccfDw=="
+ },
+ "songs/market-day.flac": {
+  "size": 15729408,
+  "sha512": "mYYibdPJogXkCIHv+f0eR36F3ZNhHBmbA8QIN3/Jc4pdTRCEEvujiPoTUekI3yIy4tsINqhr03UEBlQqjCyPow==",
+  "mp3": "iJSf5aN3FpQHr5X1Bkw9p53tBm6VRriJSFFnLJalQ4d/fYsgRwwSwZagKz0ZLaINCortMCSp0K+iDwVuv/nhKA=="
+ },
+ "songs/mirrorball.flac": {
+  "size": 9149901,
+  "sha512": "UvUxIXjd5biyUFd4X4f+wwvidK3HOF9CbK3iDWfbZukHDAoI2s1fyG7b/CCIWhyVWja46raBv0E2nD4Upi3ZVQ==",
+  "mp3": "Vplbbd87yjjHiBYxhv0dTYF7TBrKa61ax3pf7KJ+4yfwBz4fzBsQ1jB0+fexSjoffvylKCfcxBd13QEB8aybJA=="
+ },
+ "songs/moon-base.flac": {
+  "size": 7825246,
+  "sha512": "SkWuiAZwyPLSA/5lKIgbdK4dovxcT1QIe0VuW1UBvEXUkz8cNdo1pde2f6axIkK5wLqKPb2sYQSXktNJUYPlkQ==",
+  "mp3": "JboGX6KGpEdwkE3CNCheL01Q6lHSbtIqQMIcpI5+Sk88SStwF1gEnFq+BhoD2tnbARFTHp2O1RBXqTfs8GV1xw=="
+ },
+ "songs/night-bus.flac": {
+  "size": 5756252,
+  "sha512": "696OtQGHzgb3f159/tVBa0WA3J/XtO/llGMx3yB2p+ub46ndBJdGVSbEOY/qxWfW6om0kBJ8tebzC7e+K+euWw==",
+  "mp3": "rPyr/VJ/wPJsiPaqwCrPKqauVty1CengDhF6pdpfeyr/Erd4jKbqNDr0md4el4NPvUCN/n+pTAfOAsgkxOuV+w=="
+ },
+ "songs/night-shift.flac": {
+  "size": 3642233,
+  "sha512": "DL/W0iiNeBH1Gd3BVvUa0u6Vr+iZmCdRLuAzshNeqIuDO/7ruDK7tWQ8lKsBDy/AbvJccMZhTvutuCoGTS1m7g==",
+  "mp3": "ji2ZgWExNnAvTEYAHbcGt0KpPw8ERWZZYD06h4WMjXwe9HPbQdDihqj5eEJMZZVBxI2FwOm2Qt4Nk6z935n16A=="
+ },
+ "songs/night-swim.flac": {
+  "size": 11641512,
+  "sha512": "SCPg7g+rVXWBBZ9+g6y9cUOXS5MiEdY5Etw6GlThx7BbpIlPgj1Sml9MxBAHDFuq5eB5NRxRyObweaEtvigMdw==",
+  "mp3": "9h/tRE9qcPqUHg89LygO1EVw7VSolsseGAOd+ysUIZekESErKsTv7b3NJjAb8nJa4zm2v9Srq8kzIj0VK0b4KA=="
+ },
+ "songs/night-taxi.flac": {
+  "size": 13124490,
+  "sha512": "tJVw63dmO8/vUQhfoZ5mHDm1UjWUVJ7eVGGyD71zUtV1TizfPF8pU8/bWUesK8emOH9Kh8c2a7yLt/cGrNJVFA==",
+  "mp3": "j1j4xrSt9FCHUIN4bE+2/9WJ0OR1IoSkpMytoR0/Wbi2TPSPGTOPlhANSmTtizcyWWJUWYhj3gPFA1JWmVPO4A=="
+ },
+ "songs/palm-tree-pop.flac": {
+  "size": 10189075,
+  "sha512": "Yettqqhb8fyhin3cnCSiljPNX6wqbRbE6cRQFTNV2mKWMq6PmjJ1j6w+5wPvI0fhhf1X8MU3N72Cx0WcUSzD3Q==",
+  "mp3": "i18nI2QWJqaSknelK15hTCt6DHnPUrZN4ZHF9UBjNZzvD+q2LNO8yNnP/wA4seyPrFOYqrLAVwLlrKZy2JXuBA=="
+ },
+ "songs/pancakes.flac": {
+  "size": 4378984,
+  "sha512": "7fpfclsyBVVQKqp7OcptfCj3NKpslIFVaqEYnEBYxaFLmvcMeWpT94YUmWZzm/OZMi7AljmDKccr9CyZbu/wjg==",
+  "mp3": "YfxMyrHWDXn7i/6oxn31Ff7q5PfHgc3EdDV/fm522XKy0nzYJA1vntE4e4TexaODJ/lco79mEnUc2aNF7ONVzA=="
+ },
+ "songs/paper-boat.flac": {
+  "size": 7682735,
+  "sha512": "9iu08vdjju3Sr/UPXBIMsOqRh+Mo4u0urMvMnLZ+segjgf7XU+Stdj+lGxxhHC11s6XGS9OWL62hjrK1aI9Ifw==",
+  "mp3": "t82l492d59GFb9mfhohDASSW9mjXNCoii7HBrdHCKsWn5OV+Gjp85h5pxMnfgncc2SDKyOVXPXkC29ZL7kvorg=="
+ },
+ "songs/penny-candy.flac": {
+  "size": 9696912,
+  "sha512": "Yw2ix8vedjNzoC/fyJfyKCZjCG8bC2DdneMUs+Wd9MSOFdCbVMZiRozk77xp6ZNmBSnL989oCDi31iYPw7MgQA==",
+  "mp3": "mkASjdcN8cHsrUOaEfRWt9q2iu/g4CIgrgregeBzhBuVooI/9UpG2gyMj73SN+KL55INIIZIzi9kBUc1N9udug=="
+ },
+ "songs/pier-parade.flac": {
+  "size": 7118471,
+  "sha512": "zd7BiI9F3+XH9JhnRNY1AdymhfznHkqRR6RdtlkbPC2yuK7rvumY7UvmzuBXJcrB576niLN/Rtot3k+WfzTurg==",
+  "mp3": "e7Ipy5daOSgXgyKT1O2pLk8UlVQIDI1cjsDeD/TQ6BIAc3EUJ+tH/5z3aajBAzdbOrUl3cjGloPq4GU9QRpIjg=="
+ },
+ "songs/pixel-pop.flac": {
+  "size": 7861377,
+  "sha512": "3gvi3UUVarEy33EcS7u5bh68SBcmeHIr+/VCdkYsxNucfF1OlFT2RsJWTUpAOwP0px1CAQeod/2BUQykNtKIkA==",
+  "mp3": "pnp8eCj/7V4IPSgcCcES978XqmyKPFoqhg8PGvmbtLBXSa80L7g2QWCqGC+3ugJnA3yb9CRQKcbrPXLZhwbpLg=="
+ },
+ "songs/porkpie.flac": {
+  "size": 9240895,
+  "sha512": "kwEy4qCYBuTlCAEu32GKW2sUZJQWC3bHRbuamavrqKOlL2HwwIZIcwipki3X9WDO2ed/xlCIQbYzoX2ugt744Q==",
+  "mp3": "1bZfItMEW6OfwrhVHHI0H4RWj1mYOJ3sFJZbXopyqJu7p22olYgnIEwDYdOuJQ6psXdYbO6cd6jq0RtcMAT7mQ=="
+ },
+ "songs/raincoat.flac": {
+  "size": 5740545,
+  "sha512": "S0o7/n3CVmxXGJZbftN7msU3j8cbdULPnuOO75vxjWlrtRnD+EB5SP1cai47YLBMv4RHpyAOwcigumEDvdPxcw==",
+  "mp3": "CX25Og2qIZtIlsUxkXdYbgunjn1e2ZgWuoUqeXMbeCq0VClNkTH+1kFbmeFnvp4u1ylTztTNhZdZzNW1lmmfuA=="
+ },
+ "songs/rainy.flac": {
+  "size": 5404836,
+  "sha512": "B36NDgEMEIwngDEDcqgwN6k10WeuOHWwVCO1qwkj9B+ARoAHmAAvfF6R6aCvPWgjRqepP2w9hj/xEe/XUAXY5A==",
+  "mp3": "iWes+a9mKYL9gd54jq0HxPMwqRwaYkimBYeHo5XYfTr9BqVOMzNn1QYEbuy6sVOt7WLaoTQnGfR2JL/5MGlu6w=="
+ },
+ "songs/riptide.flac": {
+  "size": 9064721,
+  "sha512": "/j+98Ijo5IAB8e2L5XDP3ydqJls+fXEw/WZ4XswY5dYxHvRbTrsYwYIUoBCGfsIDRhEmNebWJY5GCMrJZPqwmg==",
+  "mp3": "foZ7dWkCN/ZD4qrh1VYUAPDqbT01nTJRLrN4OWsWW2iU+YLxDm2im81w9kpdU5mXzzv1H1V5oIWD0M0smuOc5A=="
+ },
+ "songs/roller-rink.flac": {
+  "size": 14474225,
+  "sha512": "A1I7j20hQhPKPm1V498eF8gVtuqrLYw53F3oUkr/w+8xisIRq3RjuqXEEQCgndfTbsWvY7tcQccDX83OYXok9Q==",
+  "mp3": "CV8QN8wNWZkePJ9NKl/coACXWqbW9HlryOPEoGgXAo5h0InsEebw7+M6eUnsV9Hk4HTkB+FHkPd23J2FVm0tqg=="
+ },
+ "songs/seashell-swing.flac": {
+  "size": 6030310,
+  "sha512": "Wur07Aeyyg/WEEz9lUAus9KuJrL8uIai4Tr568eKLOnTWRkcn+0pEn8Rw6Fg2iDDlSWNu7cdy/j9ifx2fCBSkg==",
+  "mp3": "VQt5eeznk+wgfy3QosjwY3Q+8VMQoHE4p1lHP48RMrz7Hn91UyTSONa4aO46T01dBnc+1tnmiy1OdjMBPub0zQ=="
+ },
+ "songs/slap-happy.flac": {
+  "size": 7743162,
+  "sha512": "1affM38n8u1uXE7GM0pAenwgOfEvV+SvmJTpFr/fOB48SpnF+zWcaHrJj7f+hSLsgtwrnBx9TrnCnTGfcRjAQA==",
+  "mp3": "k2KQGTwC4xr8tMm2TOzVpk0W29D72dE1jQPY/aE/kDWsSd2oXEJw8sBUcI9HT1Mo4MgmqSP2DsPNDUldNAcQHA=="
+ },
+ "songs/slow-boat.flac": {
+  "size": 12556889,
+  "sha512": "Q5Hk3r2x7x/2B9mS20VnFM7aWmF3/k+povDijMJ1Us/EJuY7wFqKx7C7Q0hJtcmunlvTo4um6aDF1H/OeVoTFg==",
+  "mp3": "Ekdgz8SKE4FEOq92ACDgKP2OBBPlRNl8MKgrLMkvl10nDe1WEraHJ+BhQ7Cgkv6xqtVytP2lsBLmUjuQHh8MkA=="
+ },
+ "songs/slow-elevator.flac": {
+  "size": 6751885,
+  "sha512": "y+MJZg/n+q8hmPjgX04z6HgnG6xhaiS71u//sdsywe8tH8HkCy86ESFur+LBE+Cvow9N7HBzLatNGf2uxhcPxg==",
+  "mp3": "xBmwB3Et8YwxgcVGnujD7PIPSjgM8qe0G5Jfx3PTDAb5pBe0UvoqtGH1tTe/X5TMCHcEDpAii1CcXmTwU3ZR5g=="
+ },
+ "songs/smooth-sailing.flac": {
+  "size": 13491773,
+  "sha512": "k4H6kxKJfhVZ4bi4Fg6EE4R2YHCE63sCu1DtVdBCMINRSuDGime6HgGDoW2iQhau2YYeUHpX+SRY6XVe55zONg==",
+  "mp3": "3Yji3IA6HVOQjyB2Et+XE4HsA5OPtbE/jYt5UCAUhsGRppq/p/ShzkfRrOVHdM9gonLBaTP19h6DyA7hXNc0sw=="
+ },
+ "songs/snorkel.flac": {
+  "size": 10388947,
+  "sha512": "O1DwCst+JPV0EEjdHVg0f5dKWoH/MWwSxgNiyVMOB2BgDvcpsLfnGA0C4ILHGzQ4DEgEy3xdsYVcUnZ4Oue3IQ==",
+  "mp3": "/3XVNxbo06xVmWANtc1CGeD38cIY0iP8K9jpnJsqRJYg5iKGLRrNlCTGN/h1iVxckLrS039YJvPmmzcr3AMlMw=="
+ },
+ "songs/snow-day.flac": {
+  "size": 7440658,
+  "sha512": "bpFrgp0t9tnqPYEyEzHRtX/A9G/x4uk8ycLiZvZqX0AKJaG5K9mwEa5rs+aPQkZymbkqM74TDNe0qiTdIigJkg==",
+  "mp3": "vb1Ebdkxk8927J090NXQizufpO729jCRn1E+Qdh4xNykleL+mqTgj4IL90a3f9H8l+rz70KYHgV5jxrACJ4mZQ=="
+ },
+ "songs/stargazing.flac": {
+  "size": 6554834,
+  "sha512": "PLVRhzcIGfw3y7WZYbVi3luBpLdRM5W8r8DiIhZ6zyt3x/vMti+y6k+QnptHZBK4J5CApRxV2DL8rI7sHGUrLA==",
+  "mp3": "/R76sxfZELC7fCq8b6ssL44Zl+Z1yVEnjW6mv2DorrK40GTLgvLVhpWg4jrWCd+gw0HhxHAB0XAu2Hf/341WrA=="
+ },
+ "songs/street-lights.flac": {
+  "size": 11508463,
+  "sha512": "fQ2Gvo3i4hrUwpJATsqOo3wt7n3V2UtD9utFq3/kE6DvssEYX2M76+8tZBRAuRSOfQfd6gzzwhk7EUs4mbGFdQ==",
+  "mp3": "tkTPVxT5TuxEoFCvnDTA9pJVk0Fu1iUNdxAefjfF+ca/CN94VSsLZNnOGKLWaR4PzVLA8Q0alvg5wm3396WfvA=="
+ },
+ "songs/sunday-drive.flac": {
+  "size": 13946928,
+  "sha512": "Pva9qRwcyD2rQZez1NBA8Y67TYq2du5/LW+M6zIeLPKm2o3P+dq0EvqQact4tSbX6lVyqrCQ5adPf/Nn8MfXng==",
+  "mp3": "Y9u+3FRI/leGQOTCuq0d6lwlT62mMCj2XePqhu7wwg2hWGGS4XQ0VqRHsJAiEKf0zxMgNHJ1bxboj22/taCzXA=="
+ },
+ "songs/sunny.flac": {
+  "size": 4564979,
+  "sha512": "TvFuf+5o4CredCf6G/CSYRuLXSyjVz2fVl40YTRoDfbDF3gmXAnuudTzop8FjwRw1BYMWWWrN9ko8Hs3zLV/Yw==",
+  "mp3": "kPkHxR+a/4xXwOO0F30v6M6fe+7f9E+BtT9D3G2bQuH1T1NeJYH6VlzSNq2zs8X94jFOxs8CV6R1RYwMWPlkfA=="
+ },
+ "songs/tack-attack.flac": {
+  "size": 7697172,
+  "sha512": "ITFK84jq3OFDVbz1oR5EebWnsyp0deXxVjzSgmhCpYIumjsN2w/YL/HM2gJWqvGT0+/OYalO9rIi85QDlDpGrw==",
+  "mp3": "pmllDd8APIEb2gkKBtg3k7HOTWcQLcm/1zHBc97uixX6Kst/SlhTT5miSBIU6DUANeKP805lFHcGPMOqALpiTg=="
+ },
+ "songs/tidal-twang.flac": {
+  "size": 4732821,
+  "sha512": "H6BkkIcYs7O9DElH3geBr2o1QTrOpvDQ/nTHW0MH08XO+3LyYWkiU877Ap8ebQhqOcpHhp9KlyfMXa/qQXidGg==",
+  "mp3": "uidRg5QWTz0fjXbPmICM8a50rHfVFC9gNOe+sAt5wC9KrUYOy5oYuSDFWaNolxr+9O0l61xB0nByEpoXxeHTsA=="
+ },
+ "songs/treehouse.flac": {
+  "size": 10576285,
+  "sha512": "g9pbOcYKRI0Q8kyWkYXuvsQk50VeKqwQbR/eWhSK+s5kepbXMgpXpVJMWvb+5LrBzPLiqc92zkDkvNJDs+hjIA==",
+  "mp3": "3AWFW9aDNF1HrezQ+pTkFSIG28kWS8yamz5W5wwcIQgFXKuJlKj+8xh3JVynoABiUikCJ1RbBB4m7798dPSdBw=="
+ },
+ "songs/undertow.flac": {
+  "size": 9795998,
+  "sha512": "JT4VTGc5KjGrof6AFgFBFAA/wpowhCd50I88UwRQru3QpDvA7TMBaFx65ZBO0AJxxswD04vONPqSrUVQuicgOw==",
+  "mp3": "eqPacS878dpqGr0R+MoEIKwr9i9BObIxdt7wLOvwu2LqkynX+iMaFGI7WyEdkWSk1wdFln4vvqPAi4BnR2E7fg=="
+ },
+ "songs/vine-swing.flac": {
+  "size": 16428823,
+  "sha512": "aRyA9BNoWjtfdGUflv7A8iGzADvtT2vF8R5Z6xnBrssrUgkkUZSQTRkIkzc8sKm1R4wxr3a9yHe2t0rH2hyEhg==",
+  "mp3": "G2Grk0oy7JKcERaedv8QWxXrhw+hJIwzYuDOlXG/kc3gZYjc7PKkw6Ab1rnc11ItlPNrrzYSLGr5MiI3i9gY3Q=="
+ }
+}

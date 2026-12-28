@@ -1,7 +1,7 @@
 # StickTD-Builds
 place where finished builds of my game live
 
-**[Download Stick TD for Windows](https://github.com/ParkerEverettt/StickTD-Builds/raw/main/app/Stick-TD-1.1.0.7z)** (86 MB)
+**[Download Stick TD for Windows](https://github.com/ParkerEverettt/StickTD-Builds/raw/main/app/Stick-TD-1.2.0.7z)** (86 MB)
 
 There's nothing to install. It's a folder that you extract once and play from:
 
@@ -13,9 +13,10 @@ There's nothing to install. It's a folder that you extract once and play from:
 Windows may say that it doesn't know the publisher: choose **More info**, then **Run anyway**. After that the game updates itself whenever you open it.
 
 - **Moved the folder?** Open **Stick TD** from its new place once, and the shortcut follows.
-- **Want it gone?** Delete the folder and the shortcut. Your save stays on your PC in case you come back.
+- **Coming from an older app?** Close it first. Extract the new folder, open **Stick TD** in it once and check that your progress is there. Then you can delete the old folder: your save isn't in it.
+- **Want it gone?** Delete the folder and the shortcut. Your save stays on your PC in case you come back. The songs are in `%APPDATA%\Stick TD\files`, about 500 MB, and you can delete those too.
 
-The newest version is **v6.1**.
+The newest version is **v6.2**.
 
 - `app/`: the Windows app
 - `game/`: the game file that the app downloads when there's a new version
