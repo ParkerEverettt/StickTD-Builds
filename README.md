@@ -16,7 +16,7 @@ Windows may say that it doesn't know the publisher: choose **More info**, then *
 - **Coming from an older app?** Close it first. Extract the new folder, open **Stick TD** in it once and check that your progress is there. Then you can delete the old folder: your save isn't in it.
 - **Want it gone?** Delete the folder and the shortcut. Your save stays on your PC in case you come back. The songs are in `%APPDATA%\Stick TD\files`, about 500 MB, and you can delete those too.
 
-The newest version is **v6.2**. There's also a beta, **v6.4 beta 1**, for everyone who turned on **Get betas** in the game's Settings.
+The newest version is **v6.2**. There's also a beta, **v6.4 beta 2**, for everyone who turned on **Get betas** in the game's Settings.
 
 - `app/`: the Windows app
 - `game/`: the game file that the app downloads when there's a new version
